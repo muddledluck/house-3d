@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gwalior Ground Floor 3D</title>
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#dfe6ea;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1d2a33}
@@ -24,6 +24,33 @@
   #stylename{position:fixed;left:0;right:0;top:42%;text-align:center;font-size:clamp(34px,7.5vw,96px);font-weight:800;letter-spacing:.02em;color:#fff;text-shadow:0 3px 24px rgba(0,0,0,.65),0 0 3px rgba(0,0,0,.6);pointer-events:none;opacity:0;z-index:2;padding:0 12px}
   #stylename.show{animation:stylename 2s ease both}
   @keyframes stylename{0%{opacity:0;transform:scale(.96)}12%{opacity:1;transform:none}82%{opacity:1}100%{opacity:0}}
+  html,body{overscroll-behavior:none}
+  body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  button{touch-action:manipulation}
+  #menu,#exit,#stick{display:none}
+  .touch .mouse-help{display:none} body:not(.touch) .touch-help{display:none}
+  /* joystick: only on touch screens, only while walking */
+  .touch.mode-walk #stick{display:block;position:fixed;left:calc(18px + env(safe-area-inset-left,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px));width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(255,255,255,.85);box-shadow:0 2px 12px rgba(0,0,0,.3);touch-action:none;z-index:3}
+  #knob{position:absolute;left:37px;top:37px;width:54px;height:54px;border-radius:50%;background:rgba(29,42,51,.8);pointer-events:none}
+  .touch.mode-walk #caption{left:auto;right:calc(14px + env(safe-area-inset-right,0px));transform:none;bottom:calc(30px + env(safe-area-inset-bottom,0px))}
+  :where(.touch) #panel button{min-height:40px}
+  /* phones, upright or on their side */
+  @media (max-width:720px), (max-height:500px){
+    #styles{left:calc(8px + env(safe-area-inset-left,0px));right:calc(8px + env(safe-area-inset-right,0px));top:calc(8px + env(safe-area-inset-top,0px));transform:none;max-width:480px;margin:0 auto;padding:4px;gap:4px;white-space:normal}
+    #styles button{flex:1;min-height:44px;padding:4px;font-size:12.5px;line-height:1.15}
+    #panel{left:calc(8px + env(safe-area-inset-left,0px));right:calc(8px + env(safe-area-inset-right,0px));top:auto;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:480px;margin:0 auto;padding:6px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:60vh;overflow:auto}
+    #panel h1,#panel .help,#panel br{display:none}
+    #panel button{margin:0;min-height:44px;padding:4px;font-size:12.5px;line-height:1.15;order:2}
+    #panel button.x{display:none;order:1}
+    #panel.open button.x{display:block}
+    #panel #menu{display:block}
+    #panel #home{grid-column-start:1}
+    #caption{font-size:16px;padding:7px 16px;bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+    .mode-walk #panel,.mode-tour #panel{display:none}
+    .mode-walk #exit,.mode-tour #exit{display:block;position:fixed;right:calc(10px + env(safe-area-inset-right,0px));top:calc(66px + env(safe-area-inset-top,0px));margin:0;min-height:44px;padding:6px 18px;font-size:14px;font-weight:600;border-radius:22px;z-index:3}
+    .mode-tour #caption{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+    .mode-walk #caption{bottom:calc(30px + env(safe-area-inset-bottom,0px))}
+  }
   #err{display:none;position:fixed;inset:auto 12px 12px 12px;background:#fff;border:2px solid #b3261e;padding:10px;border-radius:8px;font-size:13px}
 </style>
 </head>
@@ -35,12 +62,15 @@
 <div id="stylename" aria-live="polite"></div>
 <div id="panel">
   <h1>Ground floor, 60′ × 50′</h1>
-  <div>Drag to turn · Scroll to zoom from above <span id="fps"></span><br>Walk: arrows move, mouse looks (click to capture, Esc frees)</div>
-  <button id="home" aria-pressed="true">From above</button><button id="room" aria-pressed="false">Living room</button><button id="top">Plan view</button><br>
+  <div class="help"><span class="mouse-help">Drag to turn · Scroll to zoom from above</span><span class="touch-help">Drag to turn · Pinch to zoom from above</span> <span id="fps"></span><br><span class="mouse-help">Walk: arrows move, mouse looks (click to capture, Esc frees)</span><span class="touch-help">Walk: use the round pad to move, drag to look</span></div>
+  <button id="home" aria-pressed="true">From above</button><button class="x" id="room" aria-pressed="false">Living room</button><button class="x" id="top">Plan view</button><br>
   <button id="walk" aria-pressed="false">Walk</button><button id="tour" aria-pressed="false">Tour (30 s)</button>
-  <button id="eve" aria-pressed="false">Evening lamps</button><button id="furn" aria-pressed="true">Furniture</button><br>
-  <button id="names" aria-pressed="false">Room names</button><button id="tags" aria-pressed="false">Door/window tags</button><button id="low" aria-pressed="false">Cut walls to 4′</button>
+  <button class="x" id="eve" aria-pressed="false">Evening lamps</button><button class="x" id="furn" aria-pressed="true">Furniture</button><br>
+  <button class="x" id="names" aria-pressed="false">Room names</button><button class="x" id="tags" aria-pressed="false">Door/window tags</button><button class="x" id="low" aria-pressed="false">Cut walls to 4′</button>
+  <button id="menu" aria-expanded="false">More</button>
 </div>
+<button id="exit">Exit</button>
+<div id="stick" role="application" aria-label="Move: drag in the direction you want to walk"><div id="knob"></div></div>
 <div id="caption" hidden aria-live="polite"></div>
 <div id="err">The 3D library could not load. Check the internet connection and reload.</div>
 
@@ -916,16 +946,21 @@ document.querySelectorAll('#styles button').forEach(b=>b.onclick=()=>{ stopTour(
 // camera: two views, with a smooth flight between them
 const $ = id => document.getElementById(id);
 const V = (x,y,z) => new THREE.Vector3(x,y,z);
+const compact = () => matchMedia('(max-width:720px), (max-height:500px)').matches;
 function pose(name){
   if (name==='room') {                                     // standing in the drawing hall, looking north-west
     const position = V(41.2-30, 5.9, 19.2-25), toward = V(33.2-30, 2.9, 9.6-25);
     return {name, position, target: position.clone().add(toward.sub(position).setLength(1)), fov: innerWidth<innerHeight?82:66, shift:0};
   }
-  const top = name==='top', side = innerWidth > 900 ? 310 : 0;
+  const top = name==='top', side = !compact() && innerWidth > 900 ? 310 : 0;
   const half = Math.tan(THREE.MathUtils.degToRad(20)), aspect = (innerWidth-side)/innerHeight;
-  const d = Math.max(40/(half*aspect), (top?33:34)/half);
   const target = V(0, top?0:4, 0);
-  return {name, target, fov:40, shift: side?155:0, position:(top?V(0,1,.0001):V(.08,.9,.43)).normalize().multiplyScalar(d).add(target)};
+  // an upright phone looks from the east, so the 50' side runs across the screen and the house looks bigger
+  const upright = compact() && innerWidth < innerHeight;
+  const room = compact() ? innerHeight/Math.max(200,innerHeight-(upright?170:80)) : 1;      // leave space for the buttons
+  const d = upright ? Math.max(31/(half*aspect), 36*room/half) : Math.max(40/(half*aspect), (top?33:34)*room/half);
+  const dir = upright ? (top?V(.0001,1,0):V(.43,.9,.04)) : (top?V(0,1,.0001):V(.08,.9,.43));
+  return {name, target, fov:40, shift: side?155:0, position:dir.normalize().multiplyScalar(d).add(target)};
 }
 let flight = null, current = 'above', shift = 0;
 function lens(fov,s){ camera.fov = fov; shift = s;
@@ -958,8 +993,13 @@ function fly(now){
   lens(f.fov+(f.p.fov-f.fov)*e, f.shift+(f.p.shift-f.shift)*e); camera.lookAt(look); redraw();
   if (k===1) { flight = null; arrive(f.p); }
 }
+let sized = [0,0];
 function resize(){ renderer.setSize(innerWidth,innerHeight); camera.aspect = innerWidth/innerHeight;
-  if (current==='walk'||current==='tour') { lens(innerWidth<innerHeight?85:70,0); redraw(); } else go(flight?flight.p.name:current); }
+  const small = innerWidth===sized[0] && Math.abs(innerHeight-sized[1])<130 && matchMedia('(pointer:coarse)').matches;
+  if (!small) sized = [innerWidth,innerHeight];
+  if (current==='walk'||current==='tour') { lens(innerWidth<innerHeight?85:70,0); redraw(); }
+  else if (small && !flight) { lens(camera.fov,shift); redraw(); }
+  else go(flight?flight.p.name:current); }
 
 // intro: above first, then the living room. Any touch cancels it.
 let tour = null;
@@ -989,12 +1029,14 @@ function leaveModes(){
   keys.clear(); ride = null; if (document.pointerLockElement) document.exitPointerLock();
   $('walk').setAttribute('aria-pressed',false); $('tour').setAttribute('aria-pressed',false);
   $('caption').textContent=''; $('caption').hidden=true;
+  document.body.classList.remove('mode-walk','mode-tour'); centreStick();
 }
 function enterInside(mode){
   stopTour(); flight = null; leaveModes(); current = mode; controls.enabled = false;
   names.visible = tags.visible = false; compass.forEach(c=>c.visible=false);
   lens(innerWidth<innerHeight?85:70, 0);
   for (const id of ['home','room','walk','tour']) $(id).setAttribute('aria-pressed', id===mode);
+  document.body.classList.add('mode-'+mode); openMenu(false);
   document.activeElement?.blur();
 }
 function startWalk(){
@@ -1002,9 +1044,9 @@ function startWalk(){
   lookFrom(me.x,me.z,me.yaw,me.pitch); caption(roomAt(me.x,me.z));
 }
 function step(dt){
-  const f = (keys.has('ArrowUp')?1:0)-(keys.has('ArrowDown')?1:0), s = (keys.has('ArrowRight')?1:0)-(keys.has('ArrowLeft')?1:0);
+  const f = (keys.has('ArrowUp')?1:0)-(keys.has('ArrowDown')?1:0) + joy.f, s = (keys.has('ArrowRight')?1:0)-(keys.has('ArrowLeft')?1:0) + joy.s;
   if (!f && !s) return;
-  const len = SPEED*dt/Math.hypot(f,s), sin=Math.sin(me.yaw), cos=Math.cos(me.yaw);
+  const len = SPEED*dt/Math.max(1,Math.hypot(f,s)), sin=Math.sin(me.yaw), cos=Math.cos(me.yaw);
   const dx = (-sin*f + cos*s)*len, dz = (-cos*f - sin*s)*len, n = Math.ceil(Math.hypot(dx,dz)/.1);
   for (let i=0;i<n;i++){                                   // small steps; slide along a wall
     if (!blocked(me.x+dx/n,me.z)) me.x+=dx/n;
@@ -1016,13 +1058,40 @@ addEventListener('keydown',e=>{ if (current==='walk' && ARROWS.includes(e.key)) 
   else if (e.key==='Escape' && (current==='walk'||current==='tour') && !document.pointerLockElement) go('above'); });
 addEventListener('keyup',e=>keys.delete(e.key));
 addEventListener('blur',()=>keys.clear());
+const view3d = renderer.domElement;
+// touch screens: a round pad moves, a second finger drags to look
+const joy = {f:0,s:0,id:null}, stick = $('stick'), knob = $('knob');
+function centreStick(){ joy.f = joy.s = 0; joy.id = null; knob.style.transform = ''; }
+function pushStick(e){
+  const r = stick.getBoundingClientRect(), reach = r.width*.36;
+  let x = e.clientX-r.left-r.width/2, y = e.clientY-r.top-r.height/2; const d = Math.hypot(x,y);
+  if (d>reach) { x*=reach/d; y*=reach/d; }
+  knob.style.transform = `translate(${x}px,${y}px)`;
+  const live = d > reach*.18; joy.s = live ? x/reach : 0; joy.f = live ? -y/reach : 0;
+}
+stick.addEventListener('pointerdown',e=>{ e.preventDefault(); if (joy.id!==null) return; joy.id=e.pointerId; stick.setPointerCapture(e.pointerId); pushStick(e); });
+stick.addEventListener('pointermove',e=>{ if (e.pointerId===joy.id) pushStick(e); });
+for (const type of ['pointerup','pointercancel','lostpointercapture']) stick.addEventListener(type,e=>{ if (e.pointerId===joy.id) centreStick(); });
+addEventListener('blur',centreStick);
+const setTouch = on => document.body.classList.toggle('touch',on);
+setTouch(matchMedia('(pointer:coarse)').matches);
+addEventListener('pointerdown',e=>{ if (e.pointerType==='touch') setTouch(true); }, {capture:true});
+addEventListener('contextmenu',e=>{ if (document.body.classList.contains('touch')) e.preventDefault(); });
+// phone buttons
+function openMenu(on){ $('panel').classList.toggle('open',on); $('menu').setAttribute('aria-expanded',on); $('menu').textContent = on?'Close':'More'; }
+$('menu').onclick = ()=>openMenu(!$('panel').classList.contains('open'));
+$('exit').onclick = ()=>go('above',1.5);
+for (const id of ['home','room','top']) $(id).addEventListener('click',()=>openMenu(false));
+view3d.addEventListener('pointerdown',()=>openMenu(false));
+
 // mouse look: click to capture the mouse, or simply drag
-const view3d = renderer.domElement; let drag = null;
+let drag = null;
 const turn = (dx,dy,k) => { me.yaw -= dx*k; me.pitch = Math.max(-1.2,Math.min(1.2,me.pitch-dy*k)); lookFrom(me.x,me.z,me.yaw,me.pitch); };
-view3d.addEventListener('pointerdown',e=>{ if(current!=='walk') return; drag={x:e.clientX,y:e.clientY,moved:0}; view3d.setPointerCapture(e.pointerId); });
-view3d.addEventListener('pointermove',e=>{ if(current!=='walk'||!drag||document.pointerLockElement) return;
-  const dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag.x=e.clientX; drag.y=e.clientY; drag.moved+=Math.abs(dx)+Math.abs(dy); turn(dx,dy,.005); });
-view3d.addEventListener('pointerup',e=>{ if(current==='walk' && drag && drag.moved<4 && e.pointerType==='mouse' && !document.pointerLockElement)
+view3d.addEventListener('pointerdown',e=>{ if(current!=='walk' || drag) return; drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:0}; view3d.setPointerCapture(e.pointerId); });
+view3d.addEventListener('pointermove',e=>{ if(current!=='walk'||!drag||e.pointerId!==drag.id||document.pointerLockElement) return;
+  const dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag.x=e.clientX; drag.y=e.clientY; drag.moved+=Math.abs(dx)+Math.abs(dy); turn(dx,dy,e.pointerType==='touch'?.0065:.005); });
+view3d.addEventListener('pointercancel',e=>{ if(drag && e.pointerId===drag.id) drag=null; });
+view3d.addEventListener('pointerup',e=>{ if(drag && e.pointerId!==drag.id) return; if(current==='walk' && drag && drag.moved<4 && e.pointerType==='mouse' && !document.pointerLockElement)
   { try { view3d.requestPointerLock()?.catch?.(()=>{}); } catch {} } drag=null; });
 document.addEventListener('mousemove',e=>{ if(current==='walk' && document.pointerLockElement===view3d) turn(e.movementX,e.movementY,.0025); });
 
