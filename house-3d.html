@@ -88,7 +88,7 @@
   .mode-drain #dr-labels{display:block;position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2}
   .drtag{position:absolute;left:0;top:0;background:#fff;color:#14202a;border:2px solid #8a4a1f;border-radius:8px;padding:3px 8px;font:700 12.5px/1.25 system-ui,sans-serif;white-space:nowrap;box-shadow:0 1px 5px rgba(0,0,0,.18)}
   .drtag small{display:block;font-weight:400;font-size:11.5px} .drtag[hidden]{display:none}
-  .drtag.grey{border-color:#5f7886}.drtag.water{border-color:#1565c0}.drtag.rain{border-color:#17875f}
+  .drtag.grey{border-color:#5f7886}.drtag.water{border-color:#1565c0}.drtag.rain{border-color:#17875f}.drtag.air{border-color:#7b4fc9}
   .mode-drain #dr-info{display:block;position:fixed;left:12px;top:70px;width:262px;max-height:calc(100% - 190px);overflow:auto;background:rgba(255,255,255,.94);border:1px solid #c5d0d6;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.4;z-index:3;user-select:text}
   #dr-info h2{font-size:15px;margin:0 0 6px} #dr-info p{margin:6px 0 0} #dr-info .warn{color:#7a4a00}
   #dr-info table{border-collapse:collapse;width:100%} #dr-info caption{text-align:left;font-weight:700} #dr-info td{border-top:1px solid #dde4e8;padding:3px 0} #dr-info td+td{text-align:right;white-space:nowrap}
@@ -124,16 +124,17 @@
 <div id="dr-info">
   <button id="dr-more" aria-expanded="false">Levels and notes</button>
   <div id="dr-body">
-    <h2>Drainage and water</h2>
+    <h2>Drainage, water and air</h2>
     <table><caption>Bottom of pipe</caption><tbody id="dr-rows"></tbody></table>
     <p id="dr-spare"></p>
     <p>All waste leaves by the east colony pipe. Rainwater goes only to the recharge pit.</p>
+    <p><b>Ventilation.</b> Purple is stale air going out, teal is fresh air coming in. Each bathroom has its own 6″ duct, roof fan and backdraft damper. Put the ground bathroom fan on backup power. Fan sizes assume about 10 air changes an hour; confirm local by-laws.</p>
     <p class="warn">Planning draft. Pipe sizes are drawn thicker than real, and routes and levels are estimates. Have a plumbing engineer confirm them, and measure the colony pipe before construction. The pit overflow route is not yet planned.</p>
   </div>
 </div>
 <div id="dr-bar" role="group" aria-label="Drainage view">
-  <div><button data-show="soil" aria-pressed="true"><i style="background:#8a4a1f"></i>Toilet</button><button data-show="grey" aria-pressed="true"><i style="background:#5f7886"></i>Bath, kitchen</button><button data-show="water" aria-pressed="true"><i style="background:#1565c0"></i>Water</button><button data-show="rain" aria-pressed="true"><i style="background:#17875f"></i>Rain</button></div>
-  <div><button data-show="upper" aria-pressed="true">First floor</button><button data-show="labels" aria-pressed="true">Labels</button><button data-view="angle" aria-pressed="true">Angle</button><button data-view="top" aria-pressed="false">Top</button><button data-view="side" aria-pressed="false">East side</button></div>
+  <div><button data-show="soil" aria-pressed="true"><i style="background:#8a4a1f"></i>Toilet</button><button data-show="grey" aria-pressed="true"><i style="background:#5f7886"></i>Bath, kitchen</button><button data-show="water" aria-pressed="true"><i style="background:#1565c0"></i>Water</button><button data-show="rain" aria-pressed="true"><i style="background:#17875f"></i>Rain</button><button data-show="air" aria-pressed="true"><i style="background:#7b4fc9"></i>Air</button></div>
+  <div><button data-show="upper" aria-pressed="true">First floor</button><button data-show="labels" aria-pressed="true">Labels</button><button data-view="angle" aria-pressed="true">Angle</button><button data-view="top" aria-pressed="false">Top</button><button data-view="side" aria-pressed="false">East side</button><button data-view="baths" aria-pressed="false">Baths</button></div>
 </div>
 <div id="building" hidden role="status">Building the elevations…</div>
 <div id="styles" role="group" aria-label="Home style">
@@ -180,6 +181,7 @@ const Gap = (tag, from, to) => ({tag, from, to, y0: 0, y1: H, kind: 'door'});
 
 // [x0, z0, x1, z1, openings along the long side, height if lower than H]
 const WALLS = [
+  [.75,44.2,1.75,45.45, []],                                // duct box: exhaust, soil stack, vent
   // outer walls
   [0,0,60,.75, [Wn('V2',1.7,2,6,1.5), Wn('V1',6.9,3,6,1.5), Wn('V1',21.3,3,6,1.5), Gap('10′ opening',48,58)]],
   [0,49.25,60,50, []],
@@ -328,7 +330,7 @@ const FURNITURE = [
 const SCONCES = [
   [1,4.4,'W'],[8.8,5.73,'S'],[15,.77,'N'],[22.4,5.73,'S'],             // toilets, north dressing
   [32,.77,'N'],[18.5,20.45,'N'],[25,20.45,'N'],                         // passage, gallery
-  [.77,18.5,'W'],[9.9,37.5,'E'],[.77,44.5,'W'],                        // washing, dressing, bath
+  [.77,18.5,'W'],[9.9,37.5,'E'],[.77,43.4,'W'],                        // washing, dressing, bath
   [44.27,7.5,'W'],[59.23,12,'E'],                                      // porch
 ];
 const PENDANTS = [[12.4,27.3],[23.5,29],[36.8,11.5]];
@@ -364,6 +366,7 @@ const WALLS1 = [
   [9.25,34.42,9.58,49.25, [D('D5',35.4,2.75)]],
   [.75,39.42,7,39.77, [D('D6',2.75,2.35)]],
   [6.75,34.42,7,39.42, []],
+  [.75,44.2,1.75,45.45, []],                                // duct box: exhaust, soil stack, vent
   // pooja room, north-east corner of the porch roof
   [53,0,60,.35, [], 9],
   [59.65,.35,60,7.65, [], 9],
@@ -438,7 +441,7 @@ const FURNITURE1 = [
   ['Terrace','plant b','plant',      58.4,18.6, 59.7,19.9,'E'],
 ];
 const SCONCES1 = [
-  [.77,7,'W'],[.77,44.77,'W'],[.77,38.07,'W'],                     // bathrooms, sauna
+  [.77,7,'W'],[.77,41.5,'W'],[.77,38.07,'W'],                     // bathrooms, sauna
   [30,10,'W'],[30,28,'W'],[30,41.3,'W'],                          // terrace side and balcony
   [56.5,8,'N'],                                                   // outside the pooja room
 ];
@@ -1008,7 +1011,7 @@ const BED1=[9.33,.75,29.25,20.08], LOB=[8.42,20.42,29.25,34.08], GYM=[9.58,34.42
 LAMPS.push(
   [19,6.9,9,13,BED1],[23.5,6.7,26.4,13,LOB],[19.5,6.7,41.8,14,GYM],[5,6.7,15,9,[.75,10.33,9,20.08]],
   [19,2.8,19.3,8,BED1],[26.9,2.8,19.3,8,BED1],[15,4.9,21,9,LOB],[58.6,2.6,4,9,[53.35,.35,59.65,7.65]],[44,6.5,9,16,TER],
-  [1.1,6.2,7,9,[.75,.75,9,10]],[1.1,6.2,44.77,9,[.75,39.77,9.25,49.25]],[1.1,6.2,38.07,8,[.75,34.42,6.75,39.42]],
+  [1.1,6.2,7,9,[.75,.75,9,10]],[1.1,6.2,41.5,9,[.75,39.77,9.25,49.25]],[1.1,6.2,38.07,8,[.75,34.42,6.75,39.42]],
   [30.35,6.2,10,10,TER],[30.35,6.2,28,10,BAL],[30.35,6.2,41.3,10,BAL],[56.5,6.2,8.4,9,TER]);
 const lampUniforms = {
   uLamp:{value:0}, uByHeight:{value:1}, uTint:{value:new THREE.Color().setRGB(1,.66,.34)},
@@ -1149,6 +1152,11 @@ for (const id of Object.keys(STYLES)){
 }
 // sauna lining
 for (let y=.05;y<H-.3;y+=.55){ box(.75,y,34.42,.8,y+.5,39.42,saunaWood,mounted1); box(.8,y,34.42,6.75,y+.5,34.47,saunaWood,mounted1); box(6.7,y,34.47,6.75,y+.5,37.87,saunaWood,mounted1); }
+// extract grilles and the gym bathroom skylight (flat, facing down, so seen from inside only)
+{ const flatDown=(x0,z0,x1,z1,y,m,into)=>{ const p=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,z1-z0),m); p.rotation.x=Math.PI/2; p.position.set((x0+x1)/2,y,(z0+z1)/2); into.add(p); };
+  const skyGlass=new THREE.MeshBasicMaterial({color:0xbfe6ff}), grille=new THREE.MeshBasicMaterial({color:0x4a4f55});
+  flatDown(5,45.5,7.5,48,H-.04,skyGlass,up);
+  for(let k=0;k<5;k++){ flatDown(2.6,46.7+k*.22,3.8,46.82+k*.22,H-.04,grille,up); box(1.75,9.4+k*.2,44.45,1.8,9.5+k*.2,45.2,grille,house); } }
 // curtains: bedroom windows and balcony door
 for (const [x,z,axis,w] of [[10.75,.9,'x',.75],[16.25,.9,'x',.75],[29.1,11.7,'z',.75],[29.1,17.3,'z',.7]]) curtain(x,z,axis,w,7.88,drapes1);
 rod(10.3,.86,16.7,.94,drapes1); rod(29.06,11.3,29.14,17.7,drapes1);
@@ -2077,7 +2085,7 @@ controls.maxPolarAngle = Math.PI*.495; controls.minDistance=15; controls.maxDist
 scene.add(new THREE.HemisphereLight(0xffffff,0x8d8a80,2.1));
 const key = new THREE.DirectionalLight(0xffffff,1.1); key.position.set(60,90,40); scene.add(key);
 const world = new THREE.Group(); world.position.set(-30,0,-25); scene.add(world);
-const G = {}; for (const k of ['site','house','upper','soil','grey','water','rain']) { G[k]=new THREE.Group(); world.add(G[k]); }
+const G = {}; for (const k of ['site','house','upper','soil','grey','water','rain','air']) { G[k]=new THREE.Group(); world.add(G[k]); }
 
 const solid = c => new THREE.MeshLambertMaterial({color:c});
 const ghost = (c,o) => new THREE.MeshLambertMaterial({color:c,transparent:true,opacity:o,depthWrite:false,side:THREE.DoubleSide});
@@ -2241,6 +2249,34 @@ pipe([[35.5,F1L,20.9],[35.5,1.4,20.9],[PIT[0]-.6,.7,PIT[1]-1.6]],.18,M.rain,G.ra
 pipe([[30.4,ROOFL,48.6],[30.4,.9,48.6],[33.4,.98,44],[33.4,.95,30],[PIT[0]-1.8,.7,PIT[1]+.5]],.18,M.rain,G.rain);
 for (const [x,y,z] of [[30.4,ROOFL,23],[35.5,F1L,20.9],[30.4,ROOFL,48.6]]) disc(x,y+.15,z,.5,.2,M.rain,G.rain);
 
+/* ---- ventilation ---- */
+const AIR = {out:solid(0x7b4fc9), in:solid(0x00979c), fan:solid(0x45365f), sky:ghost(0x7fd3ff,.55), roof:ghost(0xb8b2a6,.3), curb:solid(0x8a8f93)};
+const CEIL = F1L-.5, TOP = ROOFL;
+slab(0,TOP-.12,34.4,9.9,TOP,50,AIR.roof,G.air); outline(0,TOP+.02,34.4,9.9,50,0x6d675c,G.air);
+slab(.75,GFL,44.2,1.75,F1L-.5,45.45,ghost(0x7b4fc9,.2),G.air); slab(.75,F1L,44.2,1.75,TOP,45.45,ghost(0x7b4fc9,.2),G.air);
+function cowl(x,z,y){ disc(x,y,z,.42,.2,AIR.curb,G.air); disc(x,y+.5,z,.62,.14,AIR.fan,G.air); }
+function roofFan(x,z){ slab(x-.75,TOP,z-.75,x+.75,TOP+.25,z+.75,AIR.curb,G.air); disc(x,TOP+.75,z,.65,1,AIR.fan,G.air); disc(x,TOP+1.45,z,.95,.2,AIR.fan,G.air);
+  slab(x+1.15,TOP+.4,z-.25,x+1.5,TOP+1.1,z+.25,AIR.curb,G.air); }                          // fan and its isolator
+// ground bathroom: grille on the duct box, up through the box to the roof
+pipe([[1.85,CEIL-1,44.75],[1.35,CEIL-1,44.55],[1.35,TOP+.4,44.55]],.25,AIR.out,G.air); slab(1.75,CEIL-1.45,44.4,1.85,CEIL-.55,45.25,AIR.out,G.air);
+roofFan(1.45,44.2);
+// gym bathroom: straight up from above the shower
+slab(2.6,F1L+10.82,46.6,3.8,F1L+10.98,47.8,AIR.out,G.air); pipe([[3.2,F1L+10.9,47.2],[3.2,TOP+.4,47.2]],.25,AIR.out,G.air); roofFan(3.2,47.2);
+// skylight and the sauna's own low inlet and high outlet
+slab(5,TOP,45.5,7.5,TOP+.55,48,AIR.sky,G.air); outline(5,TOP+.57,45.5,7.5,48,0x1565c0,G.air,1);
+for (const [x,z] of [[5,45.5],[7.5,45.5],[7.5,48],[5,48]]) rod([x,TOP,z],[x,TOP+.55,z],.07,AIR.curb,G.air);
+pipe([[1.8,F1L+9.6,35.5],[1.8,TOP+.4,35.5]],.2,AIR.out,G.air); cowl(1.8,35.5,TOP+.5);
+slab(6.68,F1L+.5,38.1,6.95,F1L+1.3,39.1,AIR.in,G.air); arrow([8.6,F1L+.9,38.6],[6.4,F1L+.9,38.6],.65,AIR.in,G.air); rod([8.6,F1L+.9,38.6],[6.4,F1L+.9,38.6],.07,AIR.in,G.air);
+for (const x of [1.45,3.2]) arrow([x,TOP+1.5,x<2?44.2:47.2],[x,TOP+4.5,x<2?44.2:47.2],.5,AIR.out,G.air);
+// fresh air: window, bedroom or gym, through louvred doors, to the extract
+function breeze(points){ points.forEach((p,i)=>{ if(!i) return; const a=new THREE.Vector3(...points[i-1]), b=new THREE.Vector3(...p), n=Math.max(1,Math.round(a.distanceTo(b)/1.5));
+  for (let k=0;k<n;k++) rod(a.clone().lerp(b,k/n).toArray(), a.clone().lerp(b,(k+.55)/n).toArray(), .09, AIR.in, G.air);
+  if (a.distanceTo(b)>2) arrow(points[i-1],p,.6,AIR.in,G.air); }); }
+breeze([[29.6,GFL+3,40.3],[12,GFL+3,41],[8.6,GFL+3,41.1],[8.6,GFL+3,43.8],[2.3,GFL+3,44.8],[2.1,CEIL-1,44.8]]);
+breeze([[29.6,F1L+3,44.5],[12,F1L+3,36.8],[8.1,F1L+3,36.8],[8.1,F1L+3,43.5],[3.6,F1L+3,46.8],[3.2,F1L+10.3,47.2]]);
+const louvre=(x0,y,z0,x1,z1)=>{ for(let k=0;k<4;k++) slab(x0,y+.12+k*.22,z0,x1,y+.22+k*.22,z1,AIR.in,G.air); };
+louvre(7.4,GFL,42.5,9.7,42.7); louvre(9.9,GFL,40,10.1,42.1); louvre(9.32,F1L,35.7,9.52,37.9);
+
 /* ---- labels: plain HTML, kept from covering one another ---- */
 const inches = y => { const n=Math.round(Math.abs(y)*12); return n<1 ? 'at road level' : n+'″ '+(y<0?'below road':'above road'); };
 const host = document.getElementById('dr-labels');
@@ -2257,12 +2293,19 @@ const LABELS = [
   [GT[0],PORCHY+.1,GT[1],'Grease trap','','grey',2],
   [66,.2,33,'Municipal water','','water',2],
   [15,STUB+.6,-8,'North pipe','capped spare','soil',2],
+  [1.45,ROOFL+1.7,44.2,'Roof fan 1','110–150 CFM, ground bathroom','air',1],
+  [3.2,ROOFL+1.7,47.2,'Roof fan 2','175–200 CFM, gym bathroom','air',1],
+  [6.25,ROOFL+.6,46.8,'Skylight','openable, gym bathroom','air',2],
+  [1.8,ROOFL+1.2,35.5,'Sauna outlet','fan only if heater needs it','air',2],
+  [1.75,GFL+5,44.8,'Duct box','exhaust, soil and vent','air',3],
+  [29.6,GFL+3,40.3,'Fresh air in','bedroom window','air',3],
+  [29.6,F1L+3,44.5,'Fresh air in','gym window','air',3],
   [2.2,1.9,16.2,'Gully trap','','grey',3],
   [1.1,ROOFL+2.8,1.2,'Vent pipe','','soil',3],
   [18,.5,-6,'North water','backup','water',3],
 ].map(([x,y,z,title,sub,group,rank])=>{ const el=document.createElement('div'); el.className='drtag '+group; el.innerHTML=title+(sub?'<small>'+sub+'</small>':''); host.appendChild(el);
   return {p:new THREE.Vector3(x-30,y,z-25),el,group,rank}; }).sort((a,b)=>a.rank-b.rank);
-const show = {soil:true,grey:true,water:true,rain:true,upper:true,labels:true};
+const show = {soil:true,grey:true,water:true,rain:true,air:true,upper:true,labels:true};
 function place(){
   const taken = ['elev','dr-info','dr-bar'].map(i=>document.getElementById(i).getBoundingClientRect()).filter(r=>r.width);
   const clash = r => taken.some(t=>r.left<t.right+3&&t.left<r.right+3&&r.top<t.bottom+2&&t.top<r.bottom+2);
@@ -2290,6 +2333,8 @@ function look(name){
   const wide = name==='top' ? (upright?38:52) : upright ? 36 : 54, high = name==='top' ? (upright?52:40) : 37;
   const roomy = innerHeight/Math.max(220,innerHeight-(phone?(upright?200:110):120));
   camera.position.copy(dir.normalize().multiplyScalar(Math.max(wide/(half*aspect), high*roomy/half)*(name==='angle'&&!upright?1.1:1)).add(target));
+  if (name==='baths'){ target.set(-23,17,17); camera.position.copy(new THREE.Vector3(.55,.62,.56).normalize()
+      .multiplyScalar(Math.max(15/(half*aspect), 27*roomy/half)).add(target)); }
   controls.target.copy(target); controls.update();
   document.querySelectorAll('#dr-bar [data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===name));
   dirty=2;
