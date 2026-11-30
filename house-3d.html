@@ -66,13 +66,14 @@
   #elev button,#el-views button{margin:0;min-height:36px;padding:5px 13px} #elev button{font-weight:600}
   #elev .short{display:none}
   @media (max-width:1180px){#elev{left:auto;right:12px;transform:none}}
-  @media (max-width:960px){#elev .wide{display:none}#elev .short{display:inline}}
+  @media (max-width:1180px){#elev .wide{display:none}#elev .short{display:inline}}
+  @media (min-width:721px) and (max-width:960px){#elev button{padding:5px 8px}}
   @media (max-width:720px){
     #elev,#el-views{left:8px;right:8px;transform:none;padding:4px;max-width:480px;margin:0 auto}
     #elev{top:calc(8px + env(safe-area-inset-top,0px))}
     #elev button,#el-views button{flex:1;min-height:44px;padding:3px;font-size:12px;line-height:1.15;white-space:normal}
   }
-  @media (min-width:721px) and (max-width:800px) and (min-height:501px){#panel{top:174px}}
+  @media (min-width:721px) and (max-width:870px) and (min-height:501px){#panel{top:174px}}
   @media (max-height:500px){#elev{top:calc(6px + env(safe-area-inset-top,0px));padding:4px} #elev button,#el-views button{min-height:44px}}
   #elcanvas{position:fixed;left:0;top:0;display:none;touch-action:none}
   .eltag{position:fixed;background:rgba(20,28,35,.84);color:#fff;font-weight:600;font-size:13px;padding:5px 12px;border-radius:16px;transform:translateX(-50%);pointer-events:none;white-space:nowrap;z-index:2}
@@ -81,17 +82,59 @@
   .mode-elev #styles,.mode-elev #floors,.mode-elev #panel,.mode-elev #stylename,.mode-elev #fade,.mode-elev #caption{display:none!important}
   .mode-elev #el-views{display:flex}
   .mode-walk #elev,.mode-tour #elev{display:none}
+  #drcanvas{position:fixed;left:0;top:0;display:none;touch-action:none}
+  #dr-info,#dr-bar,#dr-labels{display:none}
+  .mode-drain #styles,.mode-drain #floors,.mode-drain #panel,.mode-drain #stylename,.mode-drain #fade,.mode-drain #caption{display:none!important}
+  .mode-drain #dr-labels{display:block;position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+  .drtag{position:absolute;left:0;top:0;background:#fff;color:#14202a;border:2px solid #8a4a1f;border-radius:8px;padding:3px 8px;font:700 12.5px/1.25 system-ui,sans-serif;white-space:nowrap;box-shadow:0 1px 5px rgba(0,0,0,.18)}
+  .drtag small{display:block;font-weight:400;font-size:11.5px} .drtag[hidden]{display:none}
+  .drtag.grey{border-color:#5f7886}.drtag.water{border-color:#1565c0}.drtag.rain{border-color:#17875f}
+  .mode-drain #dr-info{display:block;position:fixed;left:12px;top:70px;width:262px;max-height:calc(100% - 190px);overflow:auto;background:rgba(255,255,255,.94);border:1px solid #c5d0d6;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.4;z-index:3;user-select:text}
+  #dr-info h2{font-size:15px;margin:0 0 6px} #dr-info p{margin:6px 0 0} #dr-info .warn{color:#7a4a00}
+  #dr-info table{border-collapse:collapse;width:100%} #dr-info caption{text-align:left;font-weight:700} #dr-info td{border-top:1px solid #dde4e8;padding:3px 0} #dr-info td+td{text-align:right;white-space:nowrap}
+  #dr-more{display:none}
+  .mode-drain #dr-bar{display:flex;flex-direction:column;align-items:center;gap:6px;position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom,0px));pointer-events:none;z-index:3}
+  #dr-bar>div{display:flex;gap:4px;background:rgba(255,255,255,.94);border:1px solid #c5d0d6;border-radius:12px;padding:5px;pointer-events:auto}
+  #dr-bar button{margin:0;min-height:36px;padding:5px 12px;font-size:13px;white-space:nowrap}
+  #dr-bar i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;box-shadow:0 0 0 1px #fff}
+  #dr-bar [data-show][aria-pressed=false]{opacity:.65;text-decoration:line-through}
+  @media (max-width:720px), (max-height:500px){
+    .mode-drain #dr-info{left:8px;top:calc(62px + env(safe-area-inset-top,0px));width:auto;max-width:min(300px,calc(100% - 16px));padding:4px;max-height:calc(100% - 200px)}
+    .drtag{font-size:10.5px;padding:2px 5px;border-width:1.5px} .drtag small{font-size:9.5px}
+    #dr-more{display:block;margin:0;min-height:44px;padding:4px 14px;font-size:12.5px;font-weight:600}
+    #dr-body{display:none;padding:6px 6px 2px} #dr-info.open #dr-body{display:block}
+    #dr-bar>div{width:calc(100% - 16px);max-width:480px;padding:4px;box-sizing:border-box}
+    #dr-bar button{flex:1;min-height:44px;padding:2px;font-size:11.5px;line-height:1.15;white-space:normal} #dr-bar i{display:block;margin:0 auto 3px;width:18px;height:6px}
+  }
+  @media (max-height:500px){ .mode-drain #dr-bar{flex-direction:row;justify-content:center;gap:4px;padding:0 6px} #dr-bar>div{width:auto;max-width:none} #dr-bar i{margin-bottom:1px}
+    .mode-drain #dr-info{top:calc(66px + env(safe-area-inset-top,0px));max-height:calc(100% - 136px);box-sizing:border-box} }
+  @media (max-width:400px){#elev button{font-size:10.5px;padding:2px 0}}
   #err{display:none;position:fixed;inset:auto 12px 12px 12px;background:#fff;border:2px solid #b3261e;padding:10px;border-radius:8px;font-size:13px}
 </style>
 </head>
 <body>
 <div id="elev" role="group" aria-label="Front elevation">
-  <button data-o="current" aria-pressed="true">Current</button><button data-o="A" aria-pressed="false">A<span class="wide"> · Stone &amp; jali</span><span class="short"> · Stone</span></button><button data-o="B" aria-pressed="false">B<span class="wide"> · Modern minimal</span><span class="short"> · Modern</span></button><button data-o="C" aria-pressed="false">C<span class="wide"> · Dark luxury</span><span class="short"> · Dark</span></button><button data-o="all" aria-pressed="false">Compare<span class="wide"> all</span></button>
+  <button data-o="current" aria-pressed="true">Current</button><button data-o="A" aria-pressed="false">A<span class="wide"> · Stone &amp; jali</span><span class="short"> · Stone</span></button><button data-o="B" aria-pressed="false">B<span class="wide"> · Modern minimal</span><span class="short"> · Modern</span></button><button data-o="C" aria-pressed="false">C<span class="wide"> · Dark luxury</span><span class="short"> · Dark</span></button><button data-o="all" aria-pressed="false">Compare<span class="wide"> all</span></button><button data-o="drain" aria-pressed="false">Drainage</button>
 </div>
 <div id="el-views" role="group" aria-label="Elevation view">
   <button data-v="north" aria-pressed="false">North face</button><button data-v="east" aria-pressed="false">East face</button><button data-v="corner" aria-pressed="true">Corner</button><button id="el-eve" aria-pressed="false">Evening lights</button>
 </div>
 <div class="eltag" id="el-t0" hidden></div><div class="eltag" id="el-t1" hidden></div><div class="eltag" id="el-t2" hidden></div>
+<div id="dr-labels" aria-hidden="true"></div>
+<div id="dr-info">
+  <button id="dr-more" aria-expanded="false">Levels and notes</button>
+  <div id="dr-body">
+    <h2>Drainage and water</h2>
+    <table><caption>Bottom of pipe</caption><tbody id="dr-rows"></tbody></table>
+    <p id="dr-spare"></p>
+    <p>All waste leaves by the east colony pipe. Rainwater goes only to the recharge pit.</p>
+    <p class="warn">Planning draft. Pipe sizes are drawn thicker than real, and routes and levels are estimates. Have a plumbing engineer confirm them, and measure the colony pipe before construction. The pit overflow route is not yet planned.</p>
+  </div>
+</div>
+<div id="dr-bar" role="group" aria-label="Drainage view">
+  <div><button data-show="soil" aria-pressed="true"><i style="background:#8a4a1f"></i>Toilet</button><button data-show="grey" aria-pressed="true"><i style="background:#5f7886"></i>Bath, kitchen</button><button data-show="water" aria-pressed="true"><i style="background:#1565c0"></i>Water</button><button data-show="rain" aria-pressed="true"><i style="background:#17875f"></i>Rain</button></div>
+  <div><button data-show="upper" aria-pressed="true">First floor</button><button data-show="labels" aria-pressed="true">Labels</button><button data-view="angle" aria-pressed="true">Angle</button><button data-view="top" aria-pressed="false">Top</button><button data-view="side" aria-pressed="false">East side</button></div>
+</div>
 <div id="building" hidden role="status">Building the elevations…</div>
 <div id="styles" role="group" aria-label="Home style">
   <button data-style="scandi" aria-pressed="true">Scandinavian</button><button data-style="lux" aria-pressed="false">Modern Luxury</button><button data-style="family" aria-pressed="false">Family Friendly</button><button data-style="beige" aria-pressed="false">Beige &amp; White</button>
@@ -319,8 +362,8 @@ const WALLS1 = [
   // south: gym, its bathroom and the sauna
   [.75,34.08,29.25,34.42, [D('D3',10.5,3.5)]],
   [9.25,34.42,9.58,49.25, [D('D5',35.4,2.75)]],
-  [.75,43.9,7,44.25, [D('D6',2.75,2.35)]],
-  [6.75,44.25,7,49.25, []],
+  [.75,39.42,7,39.77, [D('D6',2.75,2.35)]],
+  [6.75,34.42,7,39.42, []],
   // pooja room, north-east corner of the porch roof
   [53,0,60,.35, [], 9],
   [59.65,.35,60,7.65, [], 9],
@@ -333,8 +376,8 @@ const ROOMS1 = [
   ['Master bedroom + gaming','19′11″ × 19′4″',WOOD,[[9.33,.75,29.25,20.08]]],
   ['Lobby / sit-out','20′10″ × 13′8″',STONE,[[9.25,20.42,29.25,23.92],[8.42,23.92,29.25,34.08]],[18,28]],
   ['Gym','19′8″ × 14′10″',GYMFLOOR,[[9.58,34.42,29.25,49.25]]],
-  ['Gym bathroom','8′6″ × 9′6″',TILE,[[.75,34.42,9.25,43.9],[7,43.9,9.25,49.25]]],
-  ['Sauna','6′ × 5′',SAUNAWOOD,[[.75,44.25,6.75,49.25]]],
+  ['Gym bathroom','8′6″ × 9′6″',TILE,[[.75,39.77,9.25,49.25],[7,34.42,9.25,39.77]]],
+  ['Sauna','6′ × 5′',SAUNAWOOD,[[.75,34.42,6.75,39.42]]],
   ['Pooja room','6′4″ × 7′4″',TILE,[[53.35,.35,59.65,7.65]]],
   ['Open terrace','29′ × 20′5″',STONE,[[30,0,59.85,20.42]],[43,15]],
   ['Balcony','4′3″ wide',STONE,[[30,20.42,34.25,44.08]]],
@@ -376,13 +419,13 @@ const FURNITURE1 = [
   ['Gym','mats','yogaMats',          13.6,38.2, 19.4,41.4,'N'],
   ['Gym','plant','plant',            27.95,48, 29.2,49.2,'S'],
   // gym bathroom and sauna
-  ['Gym bathroom','shower','shower', .77,34.45, 4.4,38.2,'W'],
-  ['Gym bathroom','wc','wc',         .77,39.5, 2.72,40.9,'W'],
-  ['Gym bathroom','basin','basin',   7.8,39.6, 9.23,41.4,'E'],
-  ['Gym bathroom','towels','towelShelf',8.3,45.2, 9.23,48.4,'E'],
-  ['Sauna','bench','saunaBench',     .77,47.3, 6.73,49.23,'S'],
-  ['Sauna','side bench','saunaBench',.77,44.3, 2.45,47.3,'W'],
-  ['Sauna','heater','saunaHeater',   5.35,44.3, 6.72,45.7,'N'],
+  ['Gym bathroom','shower','shower', .77,45.47, 4.4,49.22,'W'],
+  ['Gym bathroom','wc','wc',         .77,42.77, 2.72,44.17,'W'],
+  ['Gym bathroom','basin','basin',   7.8,42.27, 9.23,44.07,'E'],
+  ['Gym bathroom','towels','towelShelf',8.3,45.4, 9.23,48.6,'E'],
+  ['Sauna','bench','saunaBench',     .77,34.44, 6.73,36.37,'N'],
+  ['Sauna','side bench','saunaBench',.77,36.37, 2.45,39.37,'W'],
+  ['Sauna','heater','saunaHeater',   5.35,37.97, 6.72,39.37,'S'],
   // pooja room and open terrace
   ['Pooja','altar','altar',          58,1.9, 59.63,6.1,'E'],
   ['Pooja','mat','prayerMat',        55.2,2.7, 57.2,5.3,'E'],
@@ -395,7 +438,7 @@ const FURNITURE1 = [
   ['Terrace','plant b','plant',      58.4,18.6, 59.7,19.9,'E'],
 ];
 const SCONCES1 = [
-  [.77,7,'W'],[.77,38.9,'W'],[.77,45.6,'W'],                     // bathrooms, sauna
+  [.77,7,'W'],[.77,44.77,'W'],[.77,38.07,'W'],                     // bathrooms, sauna
   [30,10,'W'],[30,28,'W'],[30,41.3,'W'],                          // terrace side and balcony
   [56.5,8,'N'],                                                   // outside the pooja room
 ];
@@ -965,7 +1008,7 @@ const BED1=[9.33,.75,29.25,20.08], LOB=[8.42,20.42,29.25,34.08], GYM=[9.58,34.42
 LAMPS.push(
   [19,6.9,9,13,BED1],[23.5,6.7,26.4,13,LOB],[19.5,6.7,41.8,14,GYM],[5,6.7,15,9,[.75,10.33,9,20.08]],
   [19,2.8,19.3,8,BED1],[26.9,2.8,19.3,8,BED1],[15,4.9,21,9,LOB],[58.6,2.6,4,9,[53.35,.35,59.65,7.65]],[44,6.5,9,16,TER],
-  [1.1,6.2,7,9,[.75,.75,9,10]],[1.1,6.2,38.9,9,[.75,34.42,9.25,43.9]],[1.1,6.2,45.6,8,[.75,44.25,6.75,49.25]],
+  [1.1,6.2,7,9,[.75,.75,9,10]],[1.1,6.2,44.77,9,[.75,39.77,9.25,49.25]],[1.1,6.2,38.07,8,[.75,34.42,6.75,39.42]],
   [30.35,6.2,10,10,TER],[30.35,6.2,28,10,BAL],[30.35,6.2,41.3,10,BAL],[56.5,6.2,8.4,9,TER]);
 const lampUniforms = {
   uLamp:{value:0}, uByHeight:{value:1}, uTint:{value:new THREE.Color().setRGB(1,.66,.34)},
@@ -1105,7 +1148,7 @@ for (const id of Object.keys(STYLES)){
   SETS1[id] = {furn, mounts};
 }
 // sauna lining
-for (let y=.05;y<H-.3;y+=.55){ box(.75,y,44.25,.8,y+.5,49.25,saunaWood,mounted1); box(.8,y,49.2,6.75,y+.5,49.25,saunaWood,mounted1); box(6.7,y,45.8,6.75,y+.5,49.2,saunaWood,mounted1); }
+for (let y=.05;y<H-.3;y+=.55){ box(.75,y,34.42,.8,y+.5,39.42,saunaWood,mounted1); box(.8,y,34.42,6.75,y+.5,34.47,saunaWood,mounted1); box(6.7,y,34.47,6.75,y+.5,37.87,saunaWood,mounted1); }
 // curtains: bedroom windows and balcony door
 for (const [x,z,axis,w] of [[10.75,.9,'x',.75],[16.25,.9,'x',.75],[29.1,11.7,'z',.75],[29.1,17.3,'z',.7]]) curtain(x,z,axis,w,7.88,drapes1);
 rod(10.3,.86,16.7,.94,drapes1); rod(29.06,11.3,29.14,17.7,drapes1);
@@ -1492,7 +1535,7 @@ function planTour(ROUTE, start, yaw0){
 // the first floor: from the top of the garden stair, round the rooms, to the terrace
 const ROUTE1 = [
   [32.1,42.6,32,25,'Balcony from the garden stair'],[32.1,37.7],[27.5,37.7],[21,38,16,48,'Gym'],[12.3,37],
-  [8,36.8],[5.8,40.5,3,36,'Gym bathroom'],[3.9,42.4],[3.9,45.7,1.5,49,'Sauna'],[3.9,42.4],[8,36.8],[12.3,36.8],
+  [8,36.8],[8.1,41],[5.8,43.2,3,48,'Gym bathroom'],[3.9,41.3],[3.9,38,1.5,34.5,'Sauna'],[3.9,41.3],[8.1,41],[8,36.8],[12.3,36.8],
   [12.3,32],[14,28.5,25,33,'Small kitchen'],[19,29.8,28,24,'Lobby / sit-out'],[14,27],[12.2,22.5],[12.2,18],
   [16.5,10.5,10,5,'Master bedroom + gaming'],[10.8,14.2],[7,14.2,2,15,'Closet'],[6.5,11.4],[6.5,7.6,2,2,'Bathroom'],[6.5,11.4],[7,14.2],[10.8,14.2],
   [16.5,11.5,25,17,'Master bedroom + gaming'],[26,5],[26,-1],[33,-.9],[38,3],[50,4.6],[55,4.2,59.5,4,'Pooja room'],[50,5.6],
@@ -2020,22 +2063,276 @@ return {
 };
 }
 let elevation = null, showing = 'current';
+let drainage = null;
+/* ===== drainage and water view: a see-through house with its own renderer. x east, z south, y = feet above the road ===== */
+function buildDrainage(){
+const ROAD=0, FOOT=.05, PORCHY=1, GFL=2.5, F1L=GFL+11.5, ROOFL=F1L+11.5;
+const FALL=1/60, STUB=-1.25;                                   // assumed bottom of the colony pipe: 15" below road
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.domElement.id='drcanvas'; document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xeef2f4);
+const camera = new THREE.PerspectiveCamera(32,1,1,900);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.maxPolarAngle = Math.PI*.495; controls.minDistance=15; controls.maxDistance=320;
+scene.add(new THREE.HemisphereLight(0xffffff,0x8d8a80,2.1));
+const key = new THREE.DirectionalLight(0xffffff,1.1); key.position.set(60,90,40); scene.add(key);
+const world = new THREE.Group(); world.position.set(-30,0,-25); scene.add(world);
+const G = {}; for (const k of ['site','house','upper','soil','grey','water','rain']) { G[k]=new THREE.Group(); world.add(G[k]); }
+
+const solid = c => new THREE.MeshLambertMaterial({color:c});
+const ghost = (c,o) => new THREE.MeshLambertMaterial({color:c,transparent:true,opacity:o,depthWrite:false,side:THREE.DoubleSide});
+const COL = {soil:0x8a4a1f, grey:0x5f7886, up:0x1565c0, down:0x35b6e8, rain:0x17875f};
+const M = {soil:solid(COL.soil), grey:solid(COL.grey), up:solid(COL.up), down:solid(COL.down), rain:solid(COL.rain),
+  chamber:ghost(0xb9541f,.5), lid:solid(0x4b4f52), concrete:ghost(0x8f9498,.35), valve:solid(0xd32f2f), trap:solid(0xe0a021),
+  fixture:solid(0xffffff), tank:ghost(0x1e88e5,.38), gravel:ghost(0x17875f,.32), bore:solid(0x0d47a1), colony:solid(0x6d3a1a), capped:solid(0x9a9a9a)};
+
+function slab(x0,y0,z0,x1,y1,z1,material,parent){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),material); m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2); parent.add(m); return m; }
+function outline(x0,y,z0,x1,z1,color,parent,opacity=.8){
+  const g=new THREE.BufferGeometry().setFromPoints([[x0,z0],[x1,z0],[x1,z1],[x0,z1],[x0,z0]].map(([x,z])=>new THREE.Vector3(x,y,z)));
+  parent.add(new THREE.Line(g,new THREE.LineBasicMaterial({color,transparent:true,opacity}))); }
+const UP = new THREE.Vector3(0,1,0);
+function rod(a,b,r,material,parent){
+  const A=new THREE.Vector3(...a), B=new THREE.Vector3(...b), d=B.clone().sub(A), len=d.length(); if (len<.01) return;
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,10),material); m.position.copy(A).addScaledVector(d,.5);
+  m.quaternion.setFromUnitVectors(UP,d.normalize()); parent.add(m); }
+function pipe(points,r,material,parent){
+  points.forEach((p,i)=>{ if(i) rod(points[i-1],p,r,material,parent);
+    const s=new THREE.Mesh(new THREE.SphereGeometry(r*1.12,10,8),material); s.position.set(...p); parent.add(s); }); }
+const disc = (x,y,z,r,h,material,parent) => { const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,20),material); m.position.set(x,y,z); parent.add(m); return m; };
+function arrow(a,b,t,material,parent){                           // a cone that points the way the water goes
+  const A=new THREE.Vector3(...a), B=new THREE.Vector3(...b), d=B.clone().sub(A).normalize();
+  const m=new THREE.Mesh(new THREE.ConeGeometry(.6,1.5,12),material); m.position.copy(A).lerp(B,t); m.quaternion.setFromUnitVectors(UP,d); parent.add(m); }
+
+/* ---- site: see-through, so the buried pipes show ---- */
+const road = ghost(0x5d6469,.30), path = ghost(0x9a9d9f,.30);
+slab(-8,-.04,-33,88,ROAD,-3,road,G.site); slab(63,-.04,-3,88,ROAD,58,road,G.site);
+slab(-8,0,-3,63,FOOT,0,path,G.site); slab(60,0,0,63,FOOT,58,path,G.site);
+outline(0,FOOT+.02,0,60,50,0x1d2a33,G.site);
+for (const [name,,color,rects] of ROOMS){
+  const open = ['Porch','Garden','Walkway'].includes(name);
+  for (const [x0,z0,x1,z1] of rects){
+    const y = open ? PORCHY : GFL;
+    const m = name==='Garden' ? ghost(0x6fae5a,.24) : open ? ghost(0xb8b2a6,.22) : color===TILE ? ghost(0xf2b84b,.34) : ghost(0xd9cbb4,.16);
+    slab(x0,y-.06,z0,x1,y,z1,m,G.site); if (!open) outline(x0,y+.02,z0,x1,z1,0x8b8273,G.site,.6);
+  }
+}
+outline(44.25,PORCHY+.03,.75,59.25,20.42,0x6d675c,G.site); outline(34.25,PORCHY+.03,24.67,59.25,49.25,0x3f7a33,G.site);
+function walls(list,base,height,parent,clipX){
+  const m = ghost(0xffffff,.26), edge = new THREE.LineBasicMaterial({color:0x7d8a92,transparent:true,opacity:.45});
+  for (const [x0,z0,x1,z1,openings] of list){
+    const alongX=(x1-x0)>=(z1-z0), end=alongX?x1:z1; let at=alongX?x0:z0;
+    const put=(p,q)=>{ if (alongX && clipX) q=Math.min(q,clipX); if (!alongX && clipX && x0>=clipX) return; if (q-p<.05) return;
+      const s = alongX ? slab(p,base,z0,q,base+height,z1,m,parent) : slab(x0,base,p,x1,base+height,q,m,parent);
+      const l=new THREE.LineSegments(new THREE.EdgesGeometry(s.geometry),edge); l.position.copy(s.position); parent.add(l); };
+    for (const o of [...openings].sort((a,b)=>a.from-b.from)){ if (o.kind!=='door') continue; put(at,o.from); at=o.to; }
+    put(at,end);
+  }
+}
+walls(WALLS,GFL,3,G.house,44.25);
+// compound walls round the porch and garden
+for (const [x0,z0,x1,z1] of [[44.25,0,48,.5],[58,0,60,.5],[59.5,.5,60,18.4],[59.5,22.4,60,50],[44.25,49.5,60,50]]) slab(x0,PORCHY,z0,x1,PORCHY+1.2,z1,ghost(0xffffff,.22),G.house);
+for (const [name,,color,rects] of ROOMS1){
+  if (name==='North balcony') continue;
+  for (const [x0,z0,x1,z1] of rects){ slab(x0,F1L-.06,z0,x1,F1L,z1,color===TILE?ghost(0xf2b84b,.28):ghost(0xd9cbb4,.07),G.upper); outline(x0,F1L+.02,z0,x1,z1,0x8b8273,G.upper,.45); }
+}
+walls(WALLS1.filter(w=>w[0]<53),F1L,2,G.upper);
+outline(0,ROOFL,0,30,50,0x7d8a92,G.upper,.55); outline(0,ROOFL,20.42,8.42,34.08,0x7d8a92,G.upper,.55); outline(0,ROOFL+8,20.42,8.42,34.08,0x7d8a92,G.upper,.55);
+for (const [x,z] of [[0,20.42],[8.42,20.42],[8.42,34.08],[0,34.08]]) rod([x,ROOFL,z],[x,ROOFL+8,z],.05,M.capped,G.upper);
+
+// bathroom and kitchen fittings, drawn simply
+const FIT = {wc:1.3, basin:2.7, shower:.15, washer:2.8, kitchenSouth:2.9, kitchenEast:2.9, kitchenette:2.9};
+for (const [list,base,parent] of [[FURNITURE,GFL,G.house],[FURNITURE1,F1L,G.upper]])
+  for (const [,,kind,x0,z0,x1,z1] of list){ const h=FIT[kind] ?? (kind==='openShower'?.15:0); if (!h) continue;
+    slab(x0+.1,base,z0+.1,x1-.1,base+h,z1-.1, h<.2||h>2.8 ? ghost(0xffffff,.7) : M.fixture, parent); }
+
+/* ---- drainage ---- */
+const HEAD=.75, SOIL=.2, WASTE=.15, VENT=.12;
+const C1=[45.7,3.4], C2=[45.7,39.5], EDGE=60;
+const len = (a,b) => Math.hypot(b[0]-a[0],b[1]-a[1]);
+const inv = {head:HEAD}; inv.c1 = HEAD-len([1.8,3.4],C1)*FALL; inv.c2 = inv.c1-len(C1,C2)*FALL; inv.edge = inv.c2-(EDGE-C2[0])*FALL;
+inv.footpath = inv.edge-3*FALL;
+const mainY = x => HEAD-(x-1.8)*FALL;                           // bottom of the north line at x
+const at = (x,z,i,r=SOIL) => [x,i+r,z];
+// north line, chamber to chamber, then out
+pipe([at(1.8,3.4,HEAD),at(...C1,inv.c1)],SOIL,M.soil,G.soil);
+pipe([at(...C1,inv.c1),at(...C2,inv.c2)],SOIL,M.soil,G.soil);
+pipe([at(...C2,inv.c2),at(EDGE,39.5,inv.edge),at(63,39.5,inv.footpath)],SOIL,M.soil,G.soil);
+pipe([at(63,39.5,inv.footpath),at(63,39.5,STUB,.3),at(75.5,39.5,STUB,.3)],.3,M.colony,G.soil);     // colony stub already laid
+pipe([at(75.5,-6,STUB,.55),at(75.5,56,STUB,.55)],.55,M.colony,G.soil);                           // colony line, road middle
+arrow(at(1.8,3.4,HEAD),at(...C1,inv.c1),.55,M.soil,G.soil); arrow(at(...C1,inv.c1),at(...C2,inv.c2),.5,M.soil,G.soil);
+arrow(at(...C2,inv.c2),at(EDGE,39.5,inv.edge),.6,M.soil,G.soil);
+// the north colony pipe stays capped
+pipe([at(15,-18,STUB,.3),at(15,-.6,STUB,.3)],.3,M.capped,G.soil); disc(15,STUB+.3,-.5,.55,.35,M.valve,G.soil).rotation.x=Math.PI/2;
+pipe([at(-6,-18,STUB,.55),at(63,-18,STUB,.55)],.55,M.colony,G.soil);
+
+// a fitting drops under its floor, then runs to the joining point
+function branch(x,z,floorY,to,material,group,r){
+  const [tx,ty,tz]=to, under = Math.min(floorY-.7, ty+len([x,z],[tx,tz])*FALL);
+  pipe([[x,floorY,z],[x,under,z],[tx,ty,tz]],r,material,group); }
+const onMain = (x,r) => [x, mainY(x)+SOIL, 3.4];
+branch(1.8,1.7,GFL,onMain(2.3),M.soil,G.soil,SOIL);     branch(3.7,1.7,GFL,onMain(4.2),M.grey,G.grey,WASTE);     // guest toilet
+branch(8.6,1.7,GFL,onMain(9.4),M.soil,G.soil,SOIL);     branch(6.3,3.0,GFL,onMain(7),M.grey,G.grey,WASTE);       // attached toilet
+branch(11,1.5,GFL,onMain(11.8),M.grey,G.grey,WASTE);
+branch(22.6,1.7,GFL,onMain(23.4),M.soil,G.soil,SOIL);   branch(20.8,3.0,GFL,onMain(21.4),M.grey,G.grey,WASTE);   // common toilet
+branch(26.8,1.8,GFL,onMain(27.6),M.grey,G.grey,WASTE);                                                           // passage basin
+// washing area, through a gully trap, into the head of the line
+pipe([[3.8,GFL,16.2],[3.8,1.5,16.2],[2.2,1.42,16.2],[2.2,mainY(2.2)+.45,5],onMain(2.8)],WASTE,M.grey,G.grey);
+pipe([[1.85,GFL,16.5],[1.85,1.5,16.5],[2.2,1.42,16.2]],WASTE,M.grey,G.grey); disc(2.2,1.45,16.2,.55,.8,M.trap,G.grey);
+// upstairs north bathroom, one stack beside the toilets
+const S1=[5,1.4];
+pipe([[S1[0],F1L-.8,S1[1]],[S1[0],mainY(5.4)+.9,S1[1]],onMain(5.4)],SOIL,M.soil,G.soil);
+branch(6,1.7,F1L,[S1[0],F1L-.8,S1[1]],M.soil,G.soil,SOIL);  branch(2.6,2.7,F1L,[S1[0],F1L-1,S1[1]],M.grey,G.grey,WASTE);
+branch(8.2,4.7,F1L,[S1[0],F1L-1.1,S1[1]],M.grey,G.grey,WASTE);
+// south side: south west bathroom and the gym bathroom above it
+const J=[4.6,46.9], jy=HEAD+SOIL;
+pipe([[J[0],jy,J[1]],at(...C2,Math.max(inv.c2,HEAD-len(J,C2)*FALL))],SOIL,M.soil,G.soil);
+arrow([J[0],jy,J[1]],at(...C2,HEAD-len(J,C2)*FALL),.5,M.soil,G.soil);
+branch(5.1,48.2,GFL,[J[0],jy,J[1]],M.soil,G.soil,SOIL);  branch(2.3,47.7,GFL,[J[0],jy,J[1]],M.grey,G.grey,WASTE);
+branch(8.7,48.5,GFL,[J[0],jy,J[1]],M.grey,G.grey,WASTE);
+const S2=[1.1,45];
+pipe([[S2[0],F1L-.8,S2[1]],[S2[0],jy+.5,S2[1]],[J[0],jy,J[1]]],SOIL,M.soil,G.soil);
+branch(1.8,43.5,F1L,[S2[0],F1L-.8,S2[1]],M.soil,G.soil,SOIL); branch(2.6,47.3,F1L,[S2[0],F1L-1,S2[1]],M.grey,G.grey,WASTE);
+branch(8.5,43.2,F1L,[S2[0],F1L-1.1,S2[1]],M.grey,G.grey,WASTE);
+// kitchens, through one grease trap outside the kitchen wall
+const GT=[31.8,31.4], gtIn=1.05;
+pipe([[28.6,GFL+.2,31],[28.6,1.4,31],[GT[0],gtIn,GT[1]]],WASTE,M.grey,G.grey);
+pipe([[23.5,F1L,33],[23.5,F1L-.8,33],[29.7,F1L-.9,33.5],[30.4,F1L-1,33.5],[30.4,1.8,33.5],[GT[0],gtIn+.1,GT[1]]],WASTE,M.grey,G.grey);
+slab(GT[0]-.8,0,GT[1]-.8,GT[0]+.8,PORCHY+.05,GT[1]+.8,ghost(0xe0a021,.6),G.grey);
+const kitY = HEAD-(len([28.6,31],GT)+len(GT,C2))*FALL;
+pipe([[GT[0],.75,GT[1]],at(...C2,kitY,WASTE)],WASTE,M.grey,G.grey); arrow([GT[0],.75,GT[1]],at(...C2,kitY,WASTE),.55,M.grey,G.grey);
+// vents to above the roof
+for (const [x,y0,z,tie] of [[1.1,mainY(1.8)+.4,1.2,onMain(1.8)],[S1[0],F1L-.8,S1[1]],[S2[0],F1L-.8,S2[1]]]){
+  const path = [...(tie?[tie]:[]),[x,y0,z],[x,ROOFL+2.5,z]];
+  pipe(path,VENT,M.capped,G.soil); disc(x,ROOFL+2.75,z,.38,.25,M.lid,G.soil); }
+// chambers, cleanouts, non-return valve, concrete casing
+function chamber([x,z],bottom){ slab(x-.9,bottom-.25,z-.9,x+.9,PORCHY,z+.9,M.chamber,G.soil); slab(x-.95,PORCHY,z-.95,x+.95,PORCHY+.14,z+.95,M.lid,G.soil); outline(x-.9,PORCHY+.17,z-.9,x+.9,z+.9,0xffffff,G.soil); }
+chamber(C1,inv.c1); chamber(C2,inv.c2);
+slab(47.2,inv.c2-.15,38.85,48.6,inv.c2+.8,40.15,M.valve,G.soil);
+for (const [x,z,y0] of [[1.8,3.4,mainY(1.8)],[2.8,3.4,mainY(2.8)]]){ rod([x,y0,z],[x,GFL,z],.12,M.soil,G.soil); disc(x,GFL+.06,z,.3,.14,M.trap,G.soil); }
+slab(45.05,-.55,4.4,46.35,.5,20.4,M.concrete,G.soil); slab(57,-1.1,38.85,63,-.1,40.15,M.concrete,G.soil);
+
+/* ---- water ---- */
+slab(55.3,-3,6,59,PORCHY,10.2,M.tank,G.water); slab(56.4,PORCHY,7.2,57.9,PORCHY+.14,8.9,M.lid,G.water);
+disc(57,-4.4,2.7,.42,11,M.bore,G.water); disc(57,PORCHY+.2,2.7,.75,.3,M.lid,G.water);
+pipe([[57,.6,2.7],[57,.6,6.4]],.14,M.up,G.water);
+pipe([[74,-.5,33],[63,.35,33],[57.8,.45,33],[57.8,.45,10]],.14,M.up,G.water); disc(60.8,.4,33,.38,.5,M.trap,G.water);     // municipal, east
+pipe([[15+3,-.5,-14],[18,.35,-2],[18,.35,-.8]],.14,M.capped,G.water);                                                  // north, kept as a backup
+slab(55.6,PORCHY,10.5,56.7,PORCHY+.9,11.4,M.bore,G.water);                                                            // pump
+const TY = ROOFL+8;
+pipe([[56.1,PORCHY+.8,10.9],[56.1,.75,12.5],[44.6,.75,12.5],[43.6,.85,12.5],[43.6,F1L-.5,12.5],[29.6,F1L-.5,12.5],[29.6,ROOFL+.4,12.5],[7.6,ROOFL+.4,22],[7.6,TY+4.6,22],[5.8,TY+4.6,24.5]],.16,M.up,G.water);
+slab(1.4,TY,22,6.8,TY+4.2,27.6,M.tank,G.water);
+// from the tank, along the roof, down to every wet room
+pipe([[3.5,TY,24],[3.5,ROOFL+.7,24],[3.5,ROOFL+.7,5.4],[3.5,GFL+3,5.4],[3.7,GFL+3,2.4]],.11,M.down,G.water);       // north bathrooms
+pipe([[3.5,GFL+4,5.4],[22,GFL+4,5.4],[22,GFL+3,2.4]],.11,M.down,G.water); pipe([[9,GFL+4,5.4],[9,GFL+3,2.4]],.11,M.down,G.water);
+pipe([[22,GFL+4,5.4],[27,GFL+4,5.4],[27,GFL+2.4,2.4]],.11,M.down,G.water);
+pipe([[3.5,GFL+4,5.4],[1.2,GFL+4,7],[1.2,GFL+4,16],[2,GFL+3,16.4]],.11,M.down,G.water);                              // washing
+pipe([[3.5,F1L+3,5.4],[8,F1L+3,5.1]],.11,M.down,G.water);
+pipe([[4.6,TY,26.5],[4.6,ROOFL+.7,26.5],[4.6,ROOFL+.7,49],[4.6,GFL+3,49],[2,GFL+3,48.6]],.11,M.down,G.water);       // south bathrooms
+pipe([[4.6,F1L+3,49],[8.8,F1L+3,48.8]],.11,M.down,G.water); pipe([[4.6,GFL+3,49],[8.8,GFL+3,48.8]],.11,M.down,G.water);
+pipe([[5.5,TY,26.5],[5.5,ROOFL+.7,28],[28.9,ROOFL+.7,33.6],[28.9,GFL+3,33.6],[28.9,GFL+3,31]],.11,M.down,G.water); // kitchens
+pipe([[28.9,F1L+3,33.6],[24,F1L+3,33.6]],.11,M.down,G.water);
+
+/* ---- rainwater ---- */
+const PIT=[39,28];
+disc(PIT[0],-2.6,PIT[1],2,7.1,M.gravel,G.rain); disc(PIT[0],PORCHY+.05,PIT[1],2.15,.16,M.rain,G.rain).material=ghost(0x17875f,.7);
+pipe([[30.4,ROOFL,23],[30.4,1.4,23],[PIT[0]-1.4,.7,PIT[1]-1]],.18,M.rain,G.rain);                    // main roof
+pipe([[35.5,F1L,20.9],[35.5,1.4,20.9],[PIT[0]-.6,.7,PIT[1]-1.6]],.18,M.rain,G.rain);                 // open terrace
+pipe([[30.4,ROOFL,48.6],[30.4,.9,48.6],[33.4,.98,44],[33.4,.95,30],[PIT[0]-1.8,.7,PIT[1]+.5]],.18,M.rain,G.rain);
+for (const [x,y,z] of [[30.4,ROOFL,23],[35.5,F1L,20.9],[30.4,ROOFL,48.6]]) disc(x,y+.15,z,.5,.2,M.rain,G.rain);
+
+/* ---- labels: plain HTML, kept from covering one another ---- */
+const inches = y => { const n=Math.round(Math.abs(y)*12); return n<1 ? 'at road level' : n+'″ '+(y<0?'below road':'above road'); };
+const host = document.getElementById('dr-labels');
+const LABELS = [
+  [C2[0],PORCHY,C2[1],'Chamber 2 + non-return valve','bottom '+inches(inv.c2),'soil',1],
+  [C1[0],PORCHY,C1[1],'Chamber 1','bottom '+inches(inv.c1),'soil',1],
+  [75.5,STUB+.6,20,'Colony pipe (assumed)','bottom '+inches(STUB),'soil',1],
+  [1.8,GFL,3.4,'Line starts','bottom '+inches(HEAD),'soil',2],
+  [57,PORCHY+.4,2.7,'Borewell','','water',1],
+  [3.5,TY+4.2,24,'Overhead tank','','water',1],
+  [PIT[0],PORCHY+.2,PIT[1],'Recharge pit','rainwater only','rain',1],
+  [57.1,PORCHY,8.2,'Sump + pump','','water',2],
+  [EDGE,inv.edge+.4,39.5,'Plot edge','bottom '+inches(inv.edge),'soil',2],
+  [GT[0],PORCHY+.1,GT[1],'Grease trap','','grey',2],
+  [66,.2,33,'Municipal water','','water',2],
+  [15,STUB+.6,-8,'North pipe','capped spare','soil',2],
+  [2.2,1.9,16.2,'Gully trap','','grey',3],
+  [1.1,ROOFL+2.8,1.2,'Vent pipe','','soil',3],
+  [18,.5,-6,'North water','backup','water',3],
+].map(([x,y,z,title,sub,group,rank])=>{ const el=document.createElement('div'); el.className='drtag '+group; el.innerHTML=title+(sub?'<small>'+sub+'</small>':''); host.appendChild(el);
+  return {p:new THREE.Vector3(x-30,y,z-25),el,group,rank}; }).sort((a,b)=>a.rank-b.rank);
+const show = {soil:true,grey:true,water:true,rain:true,upper:true,labels:true};
+function place(){
+  const taken = ['elev','dr-info','dr-bar'].map(i=>document.getElementById(i).getBoundingClientRect()).filter(r=>r.width);
+  const clash = r => taken.some(t=>r.left<t.right+3&&t.left<r.right+3&&r.top<t.bottom+2&&t.top<r.bottom+2);
+  for (const l of LABELS){
+    const v=l.p.clone().project(camera), x=(v.x+1)/2*innerWidth, y=(1-v.y)/2*innerHeight; let spot=null;
+    l.el.hidden=false; const w=l.el.offsetWidth, h=l.el.offsetHeight;
+    if (show.labels && show[l.group] && v.z<1 && x>0 && x<innerWidth && y>0 && y<innerHeight)
+      for (const [dx,dy] of [[-w/2,-h-9],[-w/2,9],[12,-h/2],[-w-12,-h/2],[8,-h-22],[-w-8,-h-22],[8,20],[-w-8,20]]){
+        const r={left:x+dx,top:y+dy,right:x+dx+w,bottom:y+dy+h};
+        if (r.left>=2&&r.right<=innerWidth-2&&r.top>=2&&r.bottom<=innerHeight-2&&!clash(r)){ spot=r; break; } }
+    l.el.hidden=!spot; if (spot){ taken.push(spot); l.el.style.transform=`translate(${Math.round(spot.left)}px,${Math.round(spot.top)}px)`; }
+  }
+}
+/* ---- camera, buttons and drawing ---- */
+let dirty=2, view='angle', on=false, sized='';
+const small = () => matchMedia('(max-width:720px), (max-height:500px)').matches;
+function look(name){
+  view=name; const upright = innerWidth<innerHeight, phone=small();
+  const target = new THREE.Vector3(4, name==='top'?0:name==='side'?10:6, -2);
+  const dir = name==='top' ? (upright?new THREE.Vector3(.0001,1,0):new THREE.Vector3(0,1,.0001))
+    : name==='side' ? new THREE.Vector3(1,.16,.02) : upright ? new THREE.Vector3(.78,.62,.12) : new THREE.Vector3(.5,.66,.56);
+  const shift = !phone && innerWidth>960 ? 135 : 0;                       // keep clear of the notes on the left
+  if (shift) camera.setViewOffset(innerWidth,innerHeight,-shift,0,innerWidth,innerHeight); else camera.clearViewOffset();
+  const half=Math.tan(THREE.MathUtils.degToRad(16)), aspect=(innerWidth-2*shift)/innerHeight;
+  const wide = name==='top' ? (upright?38:52) : upright ? 36 : 54, high = name==='top' ? (upright?52:40) : 37;
+  const roomy = innerHeight/Math.max(220,innerHeight-(phone?(upright?200:110):120));
+  camera.position.copy(dir.normalize().multiplyScalar(Math.max(wide/(half*aspect), high*roomy/half)*(name==='angle'&&!upright?1.1:1)).add(target));
+  controls.target.copy(target); controls.update();
+  document.querySelectorAll('#dr-bar [data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===name));
+  dirty=2;
+}
+function fit(){ sized=innerWidth+'x'+innerHeight; renderer.setSize(innerWidth,innerHeight); camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); look(view); }
+addEventListener('resize',()=>{ if(on) fit(); });
+document.querySelectorAll('#dr-bar [data-show]').forEach(b=>b.onclick=()=>{ const k=b.dataset.show; show[k]=!show[k]; b.setAttribute('aria-pressed',show[k]);
+  if (G[k]) G[k].visible=show[k]; dirty=2; b.blur(); });
+document.querySelectorAll('#dr-bar [data-view]').forEach(b=>b.onclick=()=>{ look(b.dataset.view); b.blur(); });
+const more = document.getElementById('dr-more');
+more.onclick = ()=>{ const open=document.getElementById('dr-info').classList.toggle('open'); more.setAttribute('aria-expanded',open); more.textContent=open?'Hide levels':'Levels and notes'; dirty=2; };
+document.getElementById('dr-rows').innerHTML = [['Line starts',HEAD],['Chamber 1',inv.c1],['Chamber 2',inv.c2],['Plot edge',inv.edge],['Colony pipe (assumed)',STUB]]
+  .map(([n,y])=>`<tr><td>${n}</td><td>${inches(y)}</td></tr>`).join('');
+document.getElementById('dr-spare').textContent = `Fall 1 in 60. Spare at the plot edge: about ${Math.round((inv.edge-STUB)*12)}″.`;
+controls.addEventListener('change',()=>dirty=2);
+const frame = () => { controls.update(); if (dirty<=0) return; dirty--; renderer.render(scene,camera); place(); };
+return {
+  show(){ on=true; renderer.domElement.style.display='block'; if (sized!==innerWidth+'x'+innerHeight) fit(); dirty=2; renderer.setAnimationLoop(frame); },
+  hide(){ on=false; renderer.setAnimationLoop(null); renderer.domElement.style.display='none'; },
+  look, camera, controls, groups:G, levels:{...inv,stub:STUB}, labels:LABELS, redraw(){ dirty=2; }
+};
+}
 function pickView(o){
   if (o===showing) return;
   const was = showing; showing = o;
+  const face = k => k!=='current' && k!=='drain';
   document.querySelectorAll('#elev button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===o));
-  if (o==='current'){
-    document.body.classList.remove('mode-elev'); const night=elevation ? elevation.evening : evening; elevation?.hide(); $('building').hidden=true;
+  if (was==='current'){ stopTour(); openMenu(false); if (current==='walk'||current==='tour') go('above'); else leaveModes(); }
+  if (face(was) && !face(o)){
+    const night = elevation ? elevation.evening : evening; elevation?.hide();
     if (night!==evening) { setEvening(night); $('eve').setAttribute('aria-pressed',night); halos.visible=halosUp.visible=night&&pressed('furn'); }
-    redraw(true); return;
   }
-  const go2 = () => { if (showing!==o) return; elevation ??= buildElevation(); elevation.show(o, was==='current'?evening:elevation.evening); $('building').hidden=true; };
-  if (was==='current'){ stopTour(); openMenu(false); if (current==='walk'||current==='tour') go('above'); else leaveModes(); document.body.classList.add('mode-elev'); }
+  if (was==='drain') drainage?.hide();
+  $('building').hidden = true;
+  document.body.classList.toggle('mode-elev', face(o)); document.body.classList.toggle('mode-drain', o==='drain');
+  if (o==='current') return redraw(true);
+  if (o==='drain'){ drainage ??= buildDrainage(); return drainage.show(); }
+  const go2 = () => { if (showing!==o) return; elevation ??= buildElevation(); elevation.show(o, face(was)?elevation.evening:evening); $('building').hidden=true; };
   if (elevation) return go2();
-  $('building').hidden=false; setTimeout(go2,60);              // let the message appear before the work starts
+  $('building').textContent='Building the elevations…'; $('building').hidden=false; setTimeout(go2,60);   // let the message appear before the work starts
 }
 document.querySelectorAll('#elev button').forEach(b=>b.onclick=()=>{ pickView(b.dataset.o); b.blur(); });
-window.__app = {pickView,get elevation(){return elevation},get evening(){return evening},setFloor,SETS1,PLANS,ROUTE1,up,get level(){return level},set level(v){level=v},FURNITURE1,setStyle,SETS,STYLES,startWalk,startTour,rideTo,blocked,roomAt,PLAN,ROUTE,me,camera,controls,furniture,mounted,THREE,renderer,scene,go,setEvening,stopTour,SUNLIT,LAMPS};
+window.__app = {get drainage(){return drainage},pickView,get elevation(){return elevation},get evening(){return evening},setFloor,SETS1,PLANS,ROUTE1,up,get level(){return level},set level(v){level=v},FURNITURE1,setStyle,SETS,STYLES,startWalk,startTour,rideTo,blocked,roomAt,PLAN,ROUTE,me,camera,controls,furniture,mounted,THREE,renderer,scene,go,setEvening,stopTour,SUNLIT,LAMPS};
 </script>
 </body>
 </html>
