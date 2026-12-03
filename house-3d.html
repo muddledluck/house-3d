@@ -1123,6 +1123,16 @@ for (const [x0,z0,x1,z1] of RAILS1){
 }
 // lobby, east side: sliding glass inside, steel grill outside, both with the doorway at the north end
 const steelBar = mat(0x2f353a);
+{ const g=house, px=30, pz=-2.8, base=-.45, top=base+30, ys=[top-4.1,top-4.9,top-5.7,top-6.5];
+  const pm=mat(0x8f8c85), wm=mat(0x15171a), im=mat(0x6b4a2f);
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.3,.5,30,16),pm); pole.position.set(px,base+15,pz); pole.castShadow=true; g.add(pole);
+  box(px-.45,top-3.2,pz-.18,px+.45,top-.2,pz+.18,im,g);
+  const wire=(A,B,r)=>{ A=new THREE.Vector3(...A); B=new THREE.Vector3(...B); const d=B.clone().sub(A), o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),6),wm);
+    o.position.copy(A.clone().add(B).multiplyScalar(.5)); o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()); g.add(o); };
+  for(const y of ys){ wire([-8,y,pz],[69,y,pz],.05); box(px-.22,y-.1,pz-.1,px+.22,y+.1,pz+.1,im,g); }
+  wire([px,ys[3]-.3,pz+.3],[35.4,3.2,-.3],.04);
+  box(34.95,1.8,-.12,35.85,3.4,0,mat(0x9aa0a4),g); box(35.05,1.9,-.2,35.75,3.0,-.12,mat(0x1e282e),g);
+}
 { const g=house, y0=4.55, y1=9.1;                                   // 7' and 11'7" above the road, measured from the ground floor
   box(48,y0,.1,58,y0+.16,.65,steelBar,g); box(48,y1-.16,.1,58,y1,.65,steelBar,g); box(48,(y0+y1)/2-.05,.2,58,(y0+y1)/2+.05,.55,steelBar,g);
   for(let x=48.1;x<57.95;x+=.37) box(x,y0+.16,.22,x+.07,y1-.16,.5,steelBar,g);
@@ -1743,6 +1753,9 @@ function box(x0,y0,z0,x1,y1,z1,m){ if (x1-x0<.005||y1-y0<.005||z1-z0<.005) retur
   const o=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),m); o.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2); G.add(o); return o; }
 function mesh(geo,x,y,z,m){ const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); G.add(o); return o; }
 const cyl = (x,y0,z,y1,r,m,rt=r,n=20) => mesh(new THREE.CylinderGeometry(rt,r,y1-y0,n),x,(y0+y1)/2,z,m);
+const wire = (a,b,r,m) => { const A=new THREE.Vector3(...a), B=new THREE.Vector3(...b), d=B.clone().sub(A), o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),6),m);
+  o.position.copy(A.clone().add(B).multiplyScalar(.5)); o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()); G.add(o); return o; };
+const POLE = {x:30, z:-2.8, h:30, wy:[25.9,25.1,24.3,23.5]};                  // electric pole on the north footpath edge; wires run west to east
 const ball = (x,y,z,r,m,d=1) => mesh(new THREE.IcosahedronGeometry(r,d),x,y,z,m);
 // a face of the building: axis 'x' runs east-west at depth z, axis 'z' runs north-south at depth x.
 // out = which way is outdoors (-1 or +1). Boxes are given as (along, height, out-from-face).
@@ -1871,6 +1884,10 @@ function gate(axis,at,out,a0,a1,y0,h){
 function house(){
   const warm = opt.chajja==='warm', BX = warm ? 9.6 : 0;           // C: the north balcony starts east of the tower
   const win=(a,b,sill,head,extra={})=>({a,b,sill,head,kind:'window',...extra}), door=(a,b,head=7.5,extra={})=>({a,b,sill:0,head,kind:'door',...extra});
+  /* meter box on the north wall, on the pier between the two grill bays */
+  { const f=face('x',0,-1), mb=std(0x9aa0a4,{roughness:.6}), mg=std(0x1e282e,{roughness:.2,metalness:.5}); f(34.95,35.85,4.3,5.9,0,.12,mb); f(35.05,35.75,4.4,5.5,.12,.2,mg); f(35.05,35.75,5.55,5.8,.12,.2,mb);
+    DIMS.push({p:[35.4,6.4,-.6],n:[0,0,-1],t:['Meter box',fmtFt(.9)+' × '+fmtFt(1.6)]});
+    DIMS.push({p:[POLE.x,POLE.wy[0]+1.1,POLE.z],n:[0,0,-1],t:['Pole · '+fmtFt(POLE.h),'wires '+fmtFt(-POLE.z)+' from wall']}); }
   /* site: paving, lawn, ramp */
   box(0,0,0,44.25,PORCH,50,M.floor); box(44.25,0,6,60,PORCH,24.7,M.floor);
   box(44.25,0,0,48,PORCH,6,M.floor); box(58,0,0,60,PORCH,6,M.floor);
@@ -2082,6 +2099,10 @@ function street(){
   box(-600,-.35,-33,700,0,-3,shared.road); box(63,-.35,-3,88,0,700,shared.road);
   box(-70,-.3,-3,63,FOOT,0,shared.foot); box(60,-.3,0,63,FOOT,120,shared.foot);                // 3' footpath on both roads
   box(-70,0,-3.2,63.2,FOOT+.04,-3,shared.kerb); box(63,0,-3,63.2,FOOT+.04,120,shared.kerb);
+  { const P=POLE, top=FOOT+P.h, pm=std(0x8f8c85,{roughness:.9}), wm=std(0x15171a), im=std(0x6b4a2f);
+    cyl(P.x,FOOT-.2,P.z,top,.5,pm,.3,16); box(P.x-.45,top-3.2,P.z-.18,P.x+.45,top-.2,P.z+.18,im);              // pole and the insulator rack
+    for(const y of P.wy){ wire([-70,y,P.z],[130,y,P.z],.05,wm); box(P.x-.22,y-.1,P.z-.1,P.x+.22,y+.1,P.z+.1,im); }
+    wire([P.x,P.wy[3]-.3,P.z+.3],[35.4,5.7,-.3],.04,wm); }                                                        // service drop to the meter box
   for(let x=-56;x<58;x+=9) box(x,0,-18.2,x+4.5,.02,-17.8,shared.line); for(let z=2;z<108;z+=9) box(75.3,0,z,75.7,.02,z+4.5,shared.line);
   for(const [x,z,r] of [[-18,12,4.5],[-26,38,5],[8,68,4],[34,70,5],[-55,-48,6],[122,-52,6],[112,112,6]]){ cyl(x,-.4,z,7,.6,shared.trunk,.4); ball(x,9.5,z,r,shared.leaf); ball(x+r*.5,8,z+1,r*.7,shared.leaf2); }
 }
