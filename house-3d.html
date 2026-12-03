@@ -81,6 +81,10 @@
   #building{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,28,35,.86);color:#fff;font-weight:600;padding:11px 22px;border-radius:24px;white-space:nowrap;z-index:5}
   .mode-elev #styles,.mode-elev #floors,.mode-elev #panel,.mode-elev #stylename,.mode-elev #fade,.mode-elev #caption{display:none!important}
   .mode-elev #el-views{display:flex}
+  .dim{position:absolute;transform:translate(-50%,-50%);background:rgba(255,255,255,.94);border:1px solid #1f7fc4;color:#12303f;font-size:11px;line-height:1.2;padding:2px 7px;border-radius:7px;text-align:center;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .dim b{display:block;font-size:9.5px;color:#1f7fc4;text-transform:uppercase;letter-spacing:.04em} .dim span{display:block;font-weight:600}
+  #dimlayer{position:fixed;inset:0;pointer-events:none;z-index:3} #dimlayer[hidden]{display:none}
+  body:not(.mode-elev) #dimlayer{display:none}
   .mode-walk #elev,.mode-tour #elev{display:none}
   #drcanvas{position:fixed;left:0;top:0;display:none;touch-action:none}
   #dr-info,#dr-bar,#dr-labels{display:none}
@@ -117,7 +121,7 @@
   <button data-o="current" aria-pressed="true">Current</button><button data-o="A" aria-pressed="false">A<span class="wide"> · Stone &amp; jali</span><span class="short"> · Stone</span></button><button data-o="B" aria-pressed="false">B<span class="wide"> · Modern minimal</span><span class="short"> · Modern</span></button><button data-o="C" aria-pressed="false">C<span class="wide"> · Warm modern</span><span class="short"> · Warm</span></button><button data-o="all" aria-pressed="false">Compare<span class="wide"> all</span></button><button data-o="drain" aria-pressed="false">Drainage</button>
 </div>
 <div id="el-views" role="group" aria-label="Elevation view">
-  <button data-v="north" aria-pressed="false">North face</button><button data-v="east" aria-pressed="false">East face</button><button data-v="corner" aria-pressed="true">Corner</button><button id="el-eve" aria-pressed="false">Evening lights</button>
+  <button data-v="north" aria-pressed="false">North face</button><button data-v="east" aria-pressed="false">East face</button><button data-v="corner" aria-pressed="true">Corner</button><button id="el-eve" aria-pressed="false">Evening lights</button><button id="el-dim" aria-pressed="false">Dimensions</button>
 </div>
 <div class="eltag" id="el-t0" hidden></div><div class="eltag" id="el-t1" hidden></div><div class="eltag" id="el-t2" hidden></div>
 <div id="dr-labels" aria-hidden="true"></div>
@@ -151,7 +155,7 @@
   <button id="home" aria-pressed="true">From above</button><button class="x" id="room" aria-pressed="false">Living room</button><button class="x" id="top">Plan view</button><br>
   <button id="walk" aria-pressed="false">Walk</button><button id="tour" aria-pressed="false">Tour (30 s)</button>
   <button class="x" id="eve" aria-pressed="false">Evening lamps</button><button class="x" id="furn" aria-pressed="true">Furniture</button><br>
-  <button class="x" id="names" aria-pressed="false">Room names</button><button class="x" id="tags" aria-pressed="false">Door/window tags</button><button class="x" id="low" aria-pressed="false">Cut walls to 4′</button>
+  <button class="x" id="names" aria-pressed="false">Room names</button><button class="x" id="tags" aria-pressed="false">Door/window sizes</button><button class="x" id="low" aria-pressed="false">Cut walls to 4′</button>
     <button class="x" id="roof" aria-pressed="false">Roof</button>
   <button id="menu" aria-expanded="false">More</button>
 </div>
@@ -184,7 +188,7 @@ const Gap = (tag, from, to) => ({tag, from, to, y0: 0, y1: H, kind: 'door'});
 const WALLS = [
   [.75,44.2,1.75,45.45, []],                                // duct box: exhaust, soil stack, vent
   // outer walls
-  [0,0,60,.75, [Wn('V2',1.7,2,6,1.5), Wn('V1',6.9,3,6,1.5), Wn('V1',21.3,3,6,1.5), Gap('10′ opening',48,58)]],
+  [0,0,60,.75, [Wn('V2',1.7,2,6,1.5), Wn('V1',6.9,3,6,1.5), Wn('V1',21.3,3,6,1.5), Wn('Grill',27.2,7.7,4.55,4.55), Wn('Grill',35.9,7.3,4.55,4.55), Gap('10′ opening',48,58)]],
   [0,49.25,60,50, []],
   [0,.75,.75,49.25, []],
   [59.25,.75,60,49.25, [D('D1',ft(20,5),4)]],
@@ -521,6 +525,8 @@ function worldUV(geo, at, tile){                          // box projection: u,v
 }
 
 // labels drawn on canvas
+const fmtFt = v => { let i=Math.round(v*12); const f=Math.floor(i/12); i-=f*12; return f+'′'+(i?i+'″':''); };
+const dimText = o => fmtFt(o.to-o.from)+' × '+fmtFt(o.y1-o.y0)+(o.kind==='window'&&o.y0>0?' · sill '+fmtFt(o.y0):'');
 function label(lines, scale, bg='rgba(255,255,255,.9)', fg='#1d2a33'){
   const c = document.createElement('canvas'), g = c.getContext('2d');
   const fonts = lines.map((_,i)=> i ? '400 34px system-ui,sans-serif' : '700 40px system-ui,sans-serif');
@@ -568,7 +574,7 @@ function buildWalls(height, list=WALLS, walls=ground.walls){
       const m = frame[o.kind], j = .12;
       piece(o.from,o.from+j,o.y0,o.y1,m); piece(o.to-j,o.to,o.y0,o.y1,m);
       piece(o.from+j,o.to-j,o.y0,o.y0+.08,m);
-      if (o.kind==='window' && o.y1<=top){ const c=alongX?(z0+z1)/2:(x0+x1)/2, mid=(o.from+o.to)/2;
+      if (o.kind==='window' && o.tag!=='Grill' && o.y1<=top){ const c=alongX?(z0+z1)/2:(x0+x1)/2, mid=(o.from+o.to)/2;
         piece(o.from+j,o.to-j,o.y1-j,o.y1,m); piece(mid-.04,mid+.04,o.y0,o.y1,m);
         alongX ? box(o.from,o.y0,c-.02,o.to,o.y1,c+.02,pane,walls) : box(c-.02,o.y0,o.from,c+.02,o.y1,o.to,pane,walls); }
       at = o.to;
@@ -582,7 +588,7 @@ function buildWalls(height, list=WALLS, walls=ground.walls){
 for (const [x0,z0,x1,z1,openings,own = H] of WALLS)
   for (const o of openings){
     const alongX = (x1-x0) >= (z1-z0), mid = (o.from+o.to)/2;
-    const s = label([o.tag], .014, o.kind==='door'?'#a5622d':'#1f7fc4', '#fff');
+    const s = label([o.tag, dimText(o)], .014, o.kind==='door'?'#a5622d':'#1f7fc4', '#fff');
     s.position.set(alongX?mid:(x0+x1)/2, Math.min(o.y1,DOOR,own)+.2, alongX?(z0+z1)/2:mid);
     tags.add(s);
   }
@@ -1102,7 +1108,7 @@ for (const [name,size,,rects,pos] of ROOMS1){
 for (const [x0,z0,x1,z1,openings,own = H] of WALLS1)
   for (const o of openings){
     const alongX = (x1-x0) >= (z1-z0), mid = (o.from+o.to)/2;
-    const s = label([o.tag], .014, o.kind==='door'?'#a5622d':'#1f7fc4', '#fff');
+    const s = label([o.tag, dimText(o)], .014, o.kind==='door'?'#a5622d':'#1f7fc4', '#fff');
     s.position.set(alongX?mid:(x0+x1)/2, Math.min(o.y1,DOOR,own)+.2, alongX?(z0+z1)/2:mid);
     tags1.add(s);
   }
@@ -1117,6 +1123,13 @@ for (const [x0,z0,x1,z1] of RAILS1){
 }
 // lobby, east side: sliding glass inside, steel grill outside, both with the doorway at the north end
 const steelBar = mat(0x2f353a);
+{ const g=house, y0=4.55, y1=9.1;                                   // 7' and 11'7" above the road, measured from the ground floor
+  box(48,y0,.1,58,y0+.16,.65,steelBar,g); box(48,y1-.16,.1,58,y1,.65,steelBar,g); box(48,(y0+y1)/2-.05,.2,58,(y0+y1)/2+.05,.55,steelBar,g);
+  for(let x=48.1;x<57.95;x+=.37) box(x,y0+.16,.22,x+.07,y1-.16,.5,steelBar,g);
+  box(48,y1,0,58,H,.75,wallMat,g);
+  for (const [a,b] of [[27.2,34.9],[35.9,43.2]]){ box(a,y0,.1,b,y0+.16,.65,steelBar,g); box(a,y1-.16,.1,b,y1,.65,steelBar,g); box(a,(y0+y1)/2-.05,.2,b,(y0+y1)/2+.05,.55,steelBar,g);
+    for(let x=a+.2;x<b-.2;x+=.37) box(x,y0+.16,.22,x+.07,y1-.16,.5,steelBar,g); }                                          // beam over the opening, up to the first floor slab
+}
 { const z0=20.42, z1=34.08, gap=24.4;
   const bars=(x,a,b,h)=>{ for(let z=a;z<=b-.04;z+=.36) box(x,0,z,x+.07,h,z+.07,steelBar,fixed1);
     for(const y of [.12,3.2,6.3,h-.1]) box(x-.01,y,a,x+.08,y+.12,b,steelBar,fixed1); };
@@ -1632,6 +1645,7 @@ renderer.setAnimationLoop(now=>{
 function buildElevation(){
 /* ===== levels, in feet above the road. x = east from the west plot line, z = south from the north plot line ===== */
 const FOOT = .3, PORCH = 1, GF = 2.5, F1 = GF + 11.5, ROOF = F1 + 11.5, PARA = 3.5;
+const GRILL = [[27.2,34.9],[35.9,43.2]], GY0 = 7.05, GY1 = 11.6;      // passage north wall: 7' solid, then steel grill up to the beam, as over the porch gate
 const NAMEPLATE = 'HOUSE NAME';                                  // change to the family name
 
 const renderer = new THREE.WebGLRenderer({antialias:true});
@@ -1734,13 +1748,18 @@ const ball = (x,y,z,r,m,d=1) => mesh(new THREE.IcosahedronGeometry(r,d),x,y,z,m)
 // out = which way is outdoors (-1 or +1). Boxes are given as (along, height, out-from-face).
 function face(axis,at,out){ return (a0,a1,y0,y1,d0,d1,m)=>{ const p=at+out*d0, q=at+out*d1, lo=Math.min(p,q), hi=Math.max(p,q);
   return axis==='x' ? box(a0,y0,lo,a1,y1,hi,m) : box(lo,y0,a0,hi,y1,a1,m); }; }
-// a wall with openings. o = {a, b, sill, head, kind:'window'|'door'|'gap'|'glass', shade}
+const fmtFt = v => { let i=Math.round(v*12); const f=Math.floor(i/12); i-=f*12; return f+'′'+(i?i+'″':''); };
+let DIMS = [];                                                  // sizes of gates, doors, windows and grills, for the Dimensions switch
+function dimAdd(axis,at,out,m,y,t){ DIMS.push({p: axis==='x'?[m,y,at+out*.4]:[at+out*.4,y,m], n: axis==='x'?[0,0,out]:[out,0,0], t}); }
+// a wall with openings. o = {a, b, sill, head, kind:'window'|'door'|'gap'|'glass', shade, name}
 function wall(axis,at,out,a0,a1,y0,y1,openings=[],m=M.wall,t=.75){
   const f=face(axis,at,out);                                      // at = the outer face
   let p=a0;
   for (const o of [...openings].sort((u,v)=>u.a-v.a)){
     f(p,o.a,y0,y1,-t,0,m); f(o.a,o.b,y0,y0+o.sill,-t,0,m); f(o.a,o.b,y0+o.head,y1,-t,0,m); p=o.b;
     if (o.kind!=='gap') fill(f,o,y0);
+    if (o.kind!=='gap' || o.name){ const nm=o.name||(o.kind==='door'?'Door':o.kind==='glass'?'Glass':'Window'), t=[nm,fmtFt(o.b-o.a)+' × '+fmtFt(o.head-o.sill)];
+      if (o.kind==='window' && o.sill>0) t.push('sill '+fmtFt(o.sill)); dimAdd(axis,at,out,(o.a+o.b)/2,y0+o.head+.55,t); }
   }
   f(p,a1,y0,y1,-t,0,m);
 }
@@ -1836,6 +1855,7 @@ function nameplate(x,y,z,rot){
 }
 // sliding gate or swing leaf between a0 and a1
 function gate(axis,at,out,a0,a1,y0,h){
+  dimAdd(axis,at,out,(a0+a1)/2,y0+h*.5,['Gate',fmtFt(a1-a0)+' × '+fmtFt(h)]);
   const f=face(axis,at,out); f(a0,a1,y0+.12,y0+.34,-.12,.06,M.metal); f(a0,a1,y0+h-.2,y0+h,-.12,.06,M.metal);
   for(const u of [a0,a1-.18,(a0+a1)/2-.09]) f(u,u+.18,y0+.12,y0+h,-.14,.08,M.metal);
   if (opt.gate==='jali'){ f(a0,a1,y0+.34,y0+2.2,-.07,-.01,M.wood);
@@ -1870,7 +1890,11 @@ function house(){
 
   /* ground storey */
   const y0=GF, y1=F1-.5;
-  wall('x',0,-1, 0,44.25, y0,y1, [win(1.7,3.7,6,7.5,{shade:false}),win(6.9,9.9,6,7.5),win(21.3,24.3,6,7.5)]);
+  wall('x',0,-1, 0,44.25, y0,y1, [win(1.7,3.7,6,7.5,{shade:false}),win(6.9,9.9,6,7.5),win(21.3,24.3,6,7.5),
+    ...GRILL.map(([a,b])=>({a,b,sill:GY0-y0,head:GY1-y0,kind:'gap',name:'Grill'}))]);
+  { const f=face('x',0,-1), mid=(GY0+GY1)/2;
+    for (const [a,b] of GRILL){ f(a,b,GY0,GY0+.16,-.56,-.2,M.metal); f(a,b,GY1-.16,GY1,-.56,-.2,M.metal); f(a,b,mid-.05,mid+.05,-.5,-.26,M.metal);
+      for(let x=a+.2;x<b-.2;x+=.37) f(x,x+.07,GY0+.16,GY1-.16,-.5,-.28,M.metal); } }
   wall('z',0,-1, .75,49.25, y0,y1);
   wall('x',50,1, 0,30, y0,y1);
   wall('z',44.25,1, .75,20.42, y0,y1, [win(10,14,3,7.5),door(16.35,19.6)]);
@@ -1886,7 +1910,12 @@ function house(){
   wall('x',0,-1, 58,60, PORCH,y1, [], M.accent); box(58,0,0,60,PORCH,.75,M.plinth); box(44.25,0,-.02,48,PORCH,.05,M.plinth);
   box(48,11.6,0,58,y1,.75,M.trim);                                 // beam over the opening
   gate('x',-.02,-1,47.9,58.1,.35,6.2);
-  box(41.5,6.9,-.2,58.2,7.05,-.14,M.metal);                        // sliding track and open fanlight above
+  box(41.5,6.9,-.2,58.2,7.05,-.14,M.metal);                        // sliding track
+  dimAdd('x',0,-1,53,9.3,['Grill',fmtFt(10.2)+' × '+fmtFt(4.55)]);
+  { const gy0=7.05, gy1=11.6, zb=-.1;                                // steel grill from the 7' line up to the beam, for light and air
+    box(47.9,gy0,zb-.04,58.1,gy0+.16,zb+.06,M.metal); box(47.9,gy1-.16,zb-.04,58.1,gy1,zb+.06,M.metal);        // bottom and top rails
+    box(47.9,(gy0+gy1)/2-.05,zb-.02,58.1,(gy0+gy1)/2+.05,zb+.04,M.metal);                                     // one slim mid rail
+    for(let x=48.1;x<57.95;x+=.37) box(x,gy0+.16,zb-.02,x+.07,gy1-.16,zb+.05,M.metal); }
   wall('z',60,1, .75,20.42, PORCH,y1, [{a:4,b:16,sill:5.5,head:9.5,kind:'gap'}]);
   box(59.25,0,0,60,PORCH,20.42,M.plinth);
   feature('z',59.75,1,4,16,PORCH+5.5,PORCH+9.5);
@@ -1952,8 +1981,8 @@ function house(){
   /* tall feature on the first floor, hiding the drain pipes */
   feature('x',0,-1,18,23,F1+.6,ROOF-1.3);
   /* ground storey: stone panel, planter and screen on the plain north wall */
-  feature('x',0,-1,31,37,GF+.9,F1-2.2);
-  { const f=face('x',0,-1); f(26,29.6,GF+.14,y1,0,.18,M.accent); f(38.4,43.6,GF+.14,y1,0,.18,M.accent); f(12,19,GF+.14,y1,0,.18,M.accent);
+  feature('x',0,-1,31,37,GF+.9,GY0-.1);
+  { const f=face('x',0,-1); f(26,27.2,GF+.14,y1,0,.18,M.accent); f(27.2,29.6,GF+.14,GY0,0,.18,M.accent); f(38.4,43.2,GF+.14,GY0,0,.18,M.accent); f(43.2,43.6,GF+.14,y1,0,.18,M.accent); f(12,19,GF+.14,y1,0,.18,M.accent);
     f(30,38,.3,1.6,.28,1.1,M.accent); for(let x=30.5;x<38;x+=.8){ ball(x,1.9,-.7,.46,shared.leaf); ball(x+.2,2.25,-.75,.15,shared.flower); } }
   }
 
@@ -1994,7 +2023,7 @@ function house(){
 
   /* outdoor lights */
   if (!warm) {
-  for(const x of [.9,12.9,18.2,27.5,39.3,43]) washer('x',-.2,-1,x,GF+7.8,7.5);
+  for(const x of [.9,12.9,18.2,26.7,35.4,43.7]) washer('x',-.2,-1,x,GF+7.8,7.5);
   }
   for(const x of [46,59]) washer('x',-.02,-1,x,PORCH+8.4,7.5,true,3.2);
   if (!warm) for(const x of [.9,10,17.2,23.8,29.2]) washer('x',0,-1,x,ROOF-1.7,8);
@@ -2009,8 +2038,8 @@ function warmFront(){
   const top=ROOF+PARA+3, soff=ROOF-.62;
   const down=(x,y,z,s=1.5)=>{ cyl(x,y-.06,z,y,.22,W.bulb); lamps.halos.push([x,y-.15,z,s]); };
   // stone tower on the north west corner: thin at street level, deeper above
-  wall('x',-.3,-1, 0,6.2, GF,F1-1, [{a:1.7,b:3.7,sill:6,head:7.5,kind:'gap'}], M.accent,.3);
-  wall('x',-1.9,-1, 0,6.2, F1-1,top, [{a:3,b:5.5,sill:7,head:8.5,kind:'gap'}], M.accent,1.9);
+  wall('x',-.3,-1, 0,6.2, GF,F1-1, [{a:1.7,b:3.7,sill:6,head:7.5,kind:'gap',name:'Window'}], M.accent,.3);
+  wall('x',-1.9,-1, 0,6.2, F1-1,top, [{a:3,b:5.5,sill:7,head:8.5,kind:'gap',name:'Window'}], M.accent,1.9);
   box(6.2,ROOF,-.1,9.6,top,.4,M.wall);
   for(let x=6.45;x<9.4;x+=.62){ if (x+.24<6.8) box(x,GF,-.42,x+.24,F1-1,-.04,M.wood);
     else { box(x,GF,-.42,x+.24,GF+5.5,-.04,M.wood); box(x,GF+8.9,-.42,x+.24,F1-1,-.04,M.wood); }
@@ -2031,10 +2060,10 @@ function warmFront(){
     for(let k=0;k<2+((x*7)|0)%4;k++) ball(x+(k%2)*.12,F1+.35-k*.42,-2.85,.24-k*.02,k%2?shared.leaf:shared.leaf2); }
   // ground floor: timber soffit, stone panels and a timber screen
   box(9.9,F1-1.14,-1.96,60,F1-1.05,0,M.wood);
-  for(const [a,b] of [[38.4,43.6]]) box(a,GF+.14,-.22,b,F1-1.14,0,M.accent);
-  feature('x',0,-1,30.6,37,GF+.9,F1-2.2);
+  box(38.4,GF+.14,-.22,43.2,GY0,0,M.accent); box(43.2,GF+.14,-.22,43.6,F1-1.14,0,M.accent);
+  feature('x',0,-1,30.6,37,GF+.9,GY0-.1);
   box(30.4,.3,-1.1,38,1.6,-.3,M.accent); for(let x=30.9;x<37.8;x+=.8){ ball(x,1.9,-.7,.46,shared.leaf); ball(x+.2,2.25,-.75,.2,shared.leaf2); }
-  for(const x of [10.4,15.5,27,41]) washer('x',x>38?-.22:0,-1,x,GF+7.6,7,true,3.4);
+  for(const x of [10.4,15.5,26.7,43.4]) washer('x',x>38?-.22:0,-1,x,GF+7.6,7,true,3.4);
   // terrace pergola over the seating
   for(const x of [35.5,49]) for(const z of [1,13.6]) box(x,F1,z,x+.4,F1+9,z+.4,M.metal);
   for(const z of [1,13.6]) box(35.3,F1+9,z,49.6,F1+9.45,z+.4,M.metal);
@@ -2075,7 +2104,7 @@ const base = new THREE.Group(); scene.add(base); G=base; street(); bake(base);
 const BUILT = {};
 for (const [id,o] of Object.entries(OPTIONS)){
   const root=new THREE.Group(), solid=new THREE.Group(), night=new THREE.Group(); root.add(solid,night); scene.add(root);
-  opt=o; M=o.m(); G=solid; lamps=noLamps();
+  opt=o; M=o.m(); G=solid; lamps=noLamps(); DIMS=[];
   if (M.screen){ M.gateScreen=M.screen.clone(); M.gateScreen.color.set(0x8a6a48); }
   const glass = std(0x86a9bf,{roughness:.06,metalness:.8,envMapIntensity:1.5,emissive:0xffb258,emissiveIntensity:0});
   W = glass; W.rail = std(0x9fc4cc,{transparent:true,opacity:.28,roughness:.05,metalness:.6,envMapIntensity:1.4,depthWrite:false});
@@ -2089,7 +2118,7 @@ for (const [id,o] of Object.entries(OPTIONS)){
   const hm=new THREE.SpriteMaterial({map:haloTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
   for(const [x,y,z,s] of lamps.halos){ const sp=new THREE.Sprite(hm); sp.position.set(x,y,z); sp.scale.set(s,s,1); night.add(sp); }
   for(const [x,y,z,i,d] of [[52,9,8,60,26],[46,8,36,70,34],[44,F1+8,12,60,30],[31.5,F1+8,28,40,18],[62,8,22,35,16]]){ const l=new THREE.PointLight(0xffb260,i*5,d*1.4,1.5); l.position.set(x,y,z); night.add(l); }
-  BUILT[id] = {root,night,...set,plates:lamps.plates};
+  BUILT[id] = {root,night,...set,plates:lamps.plates,dims:DIMS};
 }
 
 /* ===== day and evening ===== */
@@ -2152,7 +2181,22 @@ function draw(){
     if (list.length>1) renderer.shadowMap.needsUpdate=true;
     camera.aspect=w/h; camera.updateProjectionMatrix();
     renderer.setViewport(x,gl,w,h); renderer.setScissor(x+1,gl+1,w-2,h-2); renderer.render(scene,camera); });
+  updateDims();
 }
+const dimLayer=document.createElement('div'); dimLayer.id='dimlayer'; dimLayer.hidden=true; document.body.appendChild(dimLayer);
+let dimOn=false; const dimEls={};
+for (const [id,b] of Object.entries(BUILT)) dimEls[id]=b.dims.map(d=>{ const e=document.createElement('div'); e.className='dim';
+  e.innerHTML=d.t.map((x,i)=>i===0?'<b>'+x+'</b>':'<span>'+x+'</span>').join(''); dimLayer.appendChild(e); return e; });
+function updateDims(){
+  const show = dimOn && option!=='all'; dimLayer.hidden=!show; if (!show) return;
+  const tmp=new THREE.Vector3(), nv=new THREE.Vector3();
+  for (const [id,els] of Object.entries(dimEls)) BUILT[id].dims.forEach((d,i)=>{ const e=els[i];
+    if (id!==option){ e.style.display='none'; return; }
+    tmp.set(...d.p); nv.set(...d.n); const to=camera.position.clone().sub(tmp), facing=to.dot(nv)>to.length()*.12; tmp.project(camera);
+    const vis=facing && tmp.z<1 && Math.abs(tmp.x)<1.05 && Math.abs(tmp.y)<1.05; e.style.display=vis?'':'none';
+    if (vis){ e.style.left=((tmp.x*.5+.5)*innerWidth)+'px'; e.style.top=((-tmp.y*.5+.5)*innerHeight)+'px'; } });
+}
+document.getElementById('el-dim').onclick=()=>{ dimOn=!dimOn; document.getElementById('el-dim').setAttribute('aria-pressed',dimOn); updateDims(); };
 const frame = () => { controls.update(); if (dirty<=0) return; dirty--; draw(); };
 return {
   show(o,night){ const first=!on; on=true; renderer.domElement.style.display='block';
